@@ -1,4 +1,4 @@
---[[V3.5.1
+--[[V3.6
 AnimationIdDetector by Fixel
 DO NOT COPY AND CLAIM AS YOUR OWN, if you are using some of the script for your own, 
 credit is highly appreciated!]]
@@ -72,7 +72,357 @@ local PausedValue = false
 local RunningValue = false
 local IdleValue = false
 
-game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Welcome to Anim Detector!", Text = "Wait for script to load", Duration = 5, Icon = "rbxassetid://88751076321975"})
+local NotificationsSystem
+local function CreateNotificationsFrame()
+	if IsInStudio then
+		if game.Players.LocalPlayer.PlayerGui:FindFirstChild("EmoterNotificationSystem") then NotificationsSystem = game.Players.LocalPlayer.PlayerGui:FindFirstChild("EmoterNotificationSystem") return end
+	else
+		if game.CoreGui:FindFirstChild("EmoterNotificationSystem") then NotificationsSystem = game.CoreGui:FindFirstChild("EmoterNotificationSystem") return end
+	end
+
+	local NotificationsGui = Instance.new("ScreenGui")
+	NotificationsGui.Name = "EmoterNotificationSystem"
+	if IsInStudio then
+		NotificationsGui.Parent = game.Players.LocalPlayer.PlayerGui
+	else
+		NotificationsGui.Parent = game.CoreGui
+	end
+
+	local NotificationsFrame = Instance.new("Frame")
+	NotificationsFrame.Parent = NotificationsGui
+	NotificationsFrame.Name = "Notifications"
+	NotificationsFrame.AnchorPoint = Vector2.new(1, 1)
+	NotificationsFrame.Size = UDim2.new(0, 300, 0, 1000)
+	NotificationsFrame.BackgroundTransparency = 1
+	NotificationsFrame.Position = UDim2.new(1, -10, 1, -56)
+
+	local UIListLayout2 = Instance.new("UIListLayout")
+	UIListLayout2.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	UIListLayout2.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	UIListLayout2.SortOrder = Enum.SortOrder.LayoutOrder
+	UIListLayout2.Padding = UDim.new(0, 8)
+	UIListLayout2.Parent = NotificationsFrame
+
+	local UIScale = Instance.new("UIScale")
+	UIScale.Scale = 0.95
+	UIScale.Parent = NotificationsFrame
+
+	NotificationsSystem = NotificationsGui
+end
+CreateNotificationsFrame()
+
+function Notify(data)
+	task.spawn(function()
+		local NotificationsFrame = NotificationsSystem.Notifications
+		local Closed = false
+
+		-- Notification Object Creation
+		local Notification = Instance.new("Frame")
+		Notification.Name = data.Title or 'Notification'
+		Notification.Size = UDim2.new(1, 0, 0, 800)
+		Notification.BackgroundTransparency = 1
+		Notification.Parent = NotificationsFrame
+		Notification.LayoutOrder = #NotificationsFrame:GetChildren() - 2
+		Notification.Visible = false
+
+		local Main = Instance.new("Frame")
+		Main.Name = "Main"
+		Main.Size = UDim2.new(1, 0, 1, -28)
+		Main.BackgroundTransparency = 0.45
+		Main.BorderSizePixel = 0
+		Main.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+		Main.Parent = Notification
+
+		local UICorner = Instance.new("UICorner")
+		UICorner.CornerRadius = UDim.new(0, 5)
+		UICorner.Parent = Main
+		local UIStroke = Instance.new("UIStroke")
+		UIStroke.Color = Color3.fromRGB(240, 240, 240)
+		UIStroke.Transparency = 0.9
+		UIStroke.Parent = Main
+
+		local Icon = Instance.new("ImageLabel")
+		Icon.Name = "Icon"
+		Icon.AnchorPoint = Vector2.new(0, 0.5)
+		Icon.Size = UDim2.new(0, 40, 0, 40)
+		Icon.BackgroundTransparency = 1
+		Icon.Position = UDim2.new(0, 10, 0.5, 0)
+		Icon.Image = ""
+		Icon.Parent = Main
+
+		local Title = Instance.new("TextLabel")
+		Title.Name = "Title"
+		Title.ZIndex = 105
+		Title.Size = UDim2.new(1, -69, 0, 16)
+		Title.BackgroundTransparency = 1
+		Title.Position = UDim2.new(0, 60, 0, 12)
+		Title.TextTruncate = Enum.TextTruncate.SplitWord
+		Title.TextSize = 17
+		Title.RichText = true
+		Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+		Title.TextWrapped = true
+		Title.Font = Enum.Font.Roboto
+		Title.TextXAlignment = Enum.TextXAlignment.Left
+		Title.Parent = Main
+		local TitleUIPadding = Instance.new("UIPadding")
+		TitleUIPadding.Parent = Title
+
+		local Description = Instance.new("TextLabel")
+		Description.Name = "Description"
+		Description.ZIndex = 105
+		Description.Size = UDim2.new(1, -69, 1, -40)
+		Description.BackgroundTransparency = 1
+		Description.Position = UDim2.new(0, 60, 0, 34)
+		Description.TextSize = 15
+		Description.RichText = true
+		Description.TextColor3 = Color3.fromRGB(255, 255, 255)
+		Description.TextYAlignment = Enum.TextYAlignment.Top
+		Description.TextWrapped = true
+		Description.Font = Enum.Font.Roboto
+		Description.TextTransparency = 0.15
+		Description.TextXAlignment = Enum.TextXAlignment.Left
+		Description.Parent = Main
+
+		local Close = Instance.new("TextButton")
+		Close.Name = "Close"
+		Close.ZIndex = 125
+		Close.AnchorPoint = Vector2.new(1, 0)
+		Close.Size = UDim2.new(0, 20, 0, 20)
+		Close.BackgroundTransparency = 1
+		Close.Position = UDim2.new(1, -3, 0, 3)
+		Close.TextColor3 = Color3.fromRGB(255, 255, 255)
+		Close.Text = "X"
+		Close.Font = Enum.Font.FredokaOne
+		Close.TextTransparency = 0.3
+		Close.TextScaled = true
+		Close.Parent = Main
+
+		local Buttons = Instance.new("Frame")
+		Buttons.Name = "Buttons"
+		Buttons.AnchorPoint = Vector2.new(0, 1)
+		Buttons.Size = UDim2.new(1, 0, 0, 25)
+		Buttons.BackgroundTransparency = 1
+		Buttons.Position = UDim2.new(0, 0, 1, -1)
+		Buttons.Parent = Notification
+
+		local Choice1 = Instance.new("TextButton")
+		Choice1.Name = "Choice1"
+		Choice1.Size = UDim2.new(0.5, -1, 1, 0)
+		Choice1.BackgroundTransparency = 0.45
+		Choice1.BorderSizePixel = 0
+		Choice1.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+		Choice1.TextSize = 14
+		Choice1.RichText = true
+		Choice1.TextColor3 = Color3.fromRGB(255, 255, 255)
+		Choice1.Font = Enum.Font.Roboto
+		Choice1.Parent = Buttons
+
+		local UICorner1 = Instance.new("UICorner")
+		UICorner1.CornerRadius = UDim.new(0, 5)
+		UICorner1.TopRightRadius = UDim.new(0, 0)
+		UICorner1.BottomRightRadius = UDim.new(0, 0)
+		UICorner1.Parent = Choice1
+
+		local UIStroke1 = Instance.new("UIStroke")
+		UIStroke1.Color = Color3.fromRGB(255, 255, 255)
+		UIStroke1.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		UIStroke1.Transparency = 0.9
+		UIStroke1.Parent = Choice1
+
+		local Choice2 = Instance.new("TextButton")
+		Choice2.Name = "Choice2"
+		Choice2.AnchorPoint = Vector2.new(1, 0)
+		Choice2.Size = UDim2.new(0.5, -1, 1, 0)
+		Choice2.BackgroundTransparency = 0.45
+		Choice2.Position = UDim2.new(1, 0, 0, 0)
+		Choice2.BorderSizePixel = 0
+		Choice2.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+		Choice2.TextSize = 14
+		Choice2.RichText = true
+		Choice2.TextColor3 = Color3.fromRGB(255, 255, 255)
+		Choice2.Font = Enum.Font.Roboto
+		Choice2.Parent = Buttons
+
+		local UICorner2 = Instance.new("UICorner")
+		UICorner2.CornerRadius = UDim.new(0, 5)
+		UICorner2.TopLeftRadius = UDim.new(0, 0)
+		UICorner2.BottomLeftRadius = UDim.new(0, 0)
+		UICorner2.Parent = Choice2
+		local UIStroke2 = Instance.new("UIStroke")
+		UIStroke2.Color = Color3.fromRGB(255, 255, 255)
+		UIStroke2.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		UIStroke2.Transparency = 0.9
+		UIStroke2.Parent = Choice2
+		local UIListLayout = Instance.new("UIListLayout")
+		UIListLayout.FillDirection = Enum.FillDirection.Horizontal
+		UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+		UIListLayout.HorizontalFlex = Enum.UIFlexAlignment.Fill
+		UIListLayout.Padding = UDim.new(0, 2)
+		UIListLayout.Parent = Buttons
+		local UIListLayout1 = Instance.new("UIListLayout")
+		UIListLayout1.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		UIListLayout1.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		UIListLayout1.SortOrder = Enum.SortOrder.LayoutOrder
+		UIListLayout1.Padding = UDim.new(0, 2)
+		UIListLayout1.Parent = Notification
+
+		-- Set Data
+		local Main = Notification.Main
+		Title.Text = "<b>"..data.Title.."</b>" or "<b>Title</b>"
+		Description.Text = data.Text or "Сontent"
+		Close.Visible = false
+
+		-- Set Ui values
+		Main.BackgroundTransparency = 1
+		Title.TextTransparency = 1
+		Description.TextTransparency = 1
+		Main.UIStroke.Transparency = 1
+		Icon.ImageTransparency = 1
+		Icon.BackgroundTransparency = 1
+		Buttons.Choice1.BackgroundTransparency = 1
+		Buttons.Choice1.TextTransparency = 1
+		Buttons.Choice2.BackgroundTransparency = 1
+		Buttons.Choice2.TextTransparency = 1
+		Buttons.Choice1.UIStroke.Transparency = 1
+		Buttons.Choice2.UIStroke.Transparency = 1
+		task.wait()
+
+		local OrderChange
+		OrderChange = NotificationsFrame.ChildRemoved:Connect(function()
+			Notification.LayoutOrder = Notification.LayoutOrder - 1
+		end)
+
+		local function CloseWindow()
+			Closed = true
+			Notification.Interactable = false
+			game:GetService("TweenService"):Create(Close, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {TextTransparency = 1}):Play()
+			game:GetService("TweenService"):Create(Main.UIStroke, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {Transparency = 1}):Play()
+			game:GetService("TweenService"):Create(Description, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {TextTransparency = 1}):Play()
+			task.wait(0.05)
+			game:GetService("TweenService"):Create(Icon, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {ImageTransparency = 1}):Play()
+			task.wait(0.05)
+			game:GetService("TweenService"):Create(Title, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {TextTransparency = 1}):Play()
+			game:GetService("TweenService"):Create(Main, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {BackgroundTransparency = 1}):Play()
+
+			game:GetService("TweenService"):Create(Buttons.Choice1, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {BackgroundTransparency = 1}):Play()
+			game:GetService("TweenService"):Create(Buttons.Choice2, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {BackgroundTransparency = 1}):Play()
+			game:GetService("TweenService"):Create(Buttons.Choice1, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {TextTransparency = 1}):Play()
+			game:GetService("TweenService"):Create(Buttons.Choice2, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {TextTransparency = 1}):Play()
+			game:GetService("TweenService"):Create(Buttons.Choice1.UIStroke, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {Transparency = 1}):Play()
+			game:GetService("TweenService"):Create(Buttons.Choice2.UIStroke, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {Transparency = 1}):Play()
+			task.wait(0.15)
+			game:GetService("TweenService"):Create(Buttons, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {Size = UDim2.new(1, 0, 0, 0)}):Play()
+			game:GetService("TweenService"):Create(Notification, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {Size = UDim2.new(1, 0, 0, -NotificationsFrame:FindFirstChild("UIListLayout").Padding.Offset)}):Play()
+			task.wait(0.6)
+
+			Notification.Visible = false
+			OrderChange:Disconnect()
+			Notification:Destroy()
+		end
+
+		if data.Image then
+			Icon.Image = "rbxassetid://" .. data.Image
+		else
+			Icon.Visible = false
+			Title.Size = UDim2.new(1, -22,0, 16)
+			Title.Position = UDim2.new(0, 12,0, 12)
+			Title.TextXAlignment = Enum.TextXAlignment.Center
+			Description.Size = UDim2.new(1, -22,1, -40)
+			Description.Position = UDim2.new(0, 12,0, 34)
+			Description.TextXAlignment = Enum.TextXAlignment.Center
+		end
+		if data.Sound then
+			local Sound = Instance.new("Sound", Notification)
+			Sound.SoundId = "rbxassetid://" .. data.Sound
+			Sound.Volume = 0.5
+			Sound:Play()
+		end
+		if data.Choice1Text or data.Choice2Text then
+			if data.Choice1Text then
+				Buttons.Choice1.Text = data.Choice1Text
+				Buttons.Choice1.MouseButton1Click:Connect(function()
+					CloseWindow()
+					data.Choice1Function()
+				end)
+			end
+			if data.Choice2Text then
+				Buttons.Choice2.Text = data.Choice2Text
+				Buttons.Choice2.MouseButton1Click:Connect(function()
+					CloseWindow()
+					data.Choice2Function()
+				end)
+			else
+				Buttons.Choice2.Visible = false
+				Buttons.Choice1.UICorner.BottomRightRadius = UDim.new(0,5)
+				Buttons.Choice1.UICorner.TopRightRadius = UDim.new(0,5)
+			end
+		else
+			Buttons.Visible = false
+			Buttons.Size = UDim2.new(1, 0, 0, -2)
+			Main.Size = UDim2.new(1, 0, 1, 0)
+		end
+
+		Notification.Visible = true
+
+		Main.MouseEnter:Connect(function()
+			Title.Size = Title.Size - UDim2.new(0, 11, 0, 0)
+			if not data.Image then
+				Title.UIPadding.PaddingLeft = UDim.new(0, 11)
+			end
+			Close.Visible = true
+		end)
+		Main.MouseLeave:Connect(function()
+			Title.Size = Title.Size + UDim2.new(0, 11, 0, 0)
+			if not data.Image then
+				Title.UIPadding.PaddingLeft = UDim.new(0, 0)
+			end
+			Close.Visible = false
+		end)
+		Close.MouseButton1Click:Connect(function()
+			CloseWindow()
+		end)
+
+		-- Calculate textbounds and set initial values
+		local bounds = {Title.TextBounds.Y, Description.TextBounds.Y, Buttons.Size.Y.Offset + 2}
+		Notification.Size = UDim2.new(1, 0, 0, -NotificationsFrame:FindFirstChild("UIListLayout").Padding.Offset)
+		Buttons.Size = UDim2.new(1, 0, 0, 0)
+		--Popup
+		game:GetService("TweenService"):Create(Notification, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {Size = UDim2.new(1, 0, 0, math.max(bounds[1] + bounds[2] + bounds[3] + 31, 60))}):Play()
+		game:GetService("TweenService"):Create(Buttons, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {Size = UDim2.new(1, 0, 0, 25)}):Play()
+		task.wait(0.05)
+		game:GetService("TweenService"):Create(Main, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {BackgroundTransparency = 0.35}):Play()
+		game:GetService("TweenService"):Create(Title, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {TextTransparency = 0}):Play()
+		task.wait(0.05)
+		game:GetService("TweenService"):Create(Icon, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {ImageTransparency = 0}):Play()
+		task.wait(0.05)
+		game:GetService("TweenService"):Create(Description, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {TextTransparency = 0}):Play()
+		game:GetService("TweenService"):Create(Main.UIStroke, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {Transparency = 0.9}):Play()
+		game:GetService("TweenService"):Create(Close, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {TextTransparency = 0.3}):Play()
+
+		game:GetService("TweenService"):Create(Buttons.Choice1, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {BackgroundTransparency = 0.35}):Play()
+		game:GetService("TweenService"):Create(Buttons.Choice2, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {BackgroundTransparency = 0.35}):Play()
+		game:GetService("TweenService"):Create(Buttons.Choice1, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {TextTransparency = 0}):Play()
+		game:GetService("TweenService"):Create(Buttons.Choice2, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {TextTransparency = 0}):Play()
+		game:GetService("TweenService"):Create(Buttons.Choice1.UIStroke, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {Transparency = 0.9}):Play()
+		game:GetService("TweenService"):Create(Buttons.Choice2.UIStroke, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {Transparency = 0.9}):Play()
+
+		if data.Time ~= false then
+			local AutoWaitTime = math.min(math.max((#Description.Text * 0.05) + 2.5, 3), 10)
+			task.wait(data.Time or AutoWaitTime)
+		else
+			while not Closed do
+				if Closed then return end
+				wait(1)
+			end
+		end
+
+		if Closed then return end
+		CloseWindow()
+	end)
+end
+
+Notify({Title = "Welcome to Anim Detector!", Text = "Wait for script to load", Time = 5, Image = 88751076321975})
 
 local function AddHoverText(Object, Text)
 	local TextLabel = nil
@@ -336,7 +686,7 @@ local function AddResult(Name, Id, Priority, ObjectPath)
 	UIListLayout.Parent = ResultFrame
 
 	AnimNameText.Text = Name
-	if Id ~= nil or not Id == "" then
+	if Id ~= nil or Id ~= "" then
 		AnimIdText.Text = Id
 	end
 	if Priority ~= 0 then
@@ -1574,20 +1924,32 @@ LoopBox.MouseButton1Click:Connect(function()
 	end
 end)
 
+--Next function is really hard for me to do with my own hands. Had to use some ai, sorry :(
 local function FormatJSON(data)
 	local result = "{\n"
+
+	-- Вспомогательная функция для форматирования значений (включая вложенные массивы)
+	local function formatValue(val)
+		if type(val) == "string" then
+			return '"' .. val .. '"'
+		elseif type(val) == "table" then
+			local subItems = {}
+			for _, subVal in ipairs(val) do
+				table.insert(subItems, formatValue(subVal))
+			end
+			return "[" .. table.concat(subItems, ", ") .. "]"
+		else
+			return tostring(val)
+		end
+	end
 
 	-- 1. Processing CustomEmotes
 	local customEmotes = data["CustomEmotes"] or {}
 	result = result .. '\t"CustomEmotes": [\n'
 	for j, item in ipairs(customEmotes) do
-		result = result .. "\t\t[" -- Добавил один таб для красивого выравнивания внутри массива
+		result = result .. "\t\t["
 		for k, val in ipairs(item) do
-			if type(val) == "string" then
-				result = result .. '"' .. val .. '"'
-			else
-				result = result .. tostring(val)
-			end
+			result = result .. formatValue(val)
 			if k < #item then result = result .. ", " end
 		end
 		result = result .. "]"
@@ -1595,7 +1957,29 @@ local function FormatJSON(data)
 	end
 	result = result .. "\t],\n"
 
-	-- 2. Processing DefaultAnims
+	-- 2. Processing CustomBundles
+	local customBundles = data["CustomBundles"] or {}
+	result = result .. '\t"CustomBundles": [\n'
+	for j, bundle in ipairs(customBundles) do
+		result = result .. "\t\t[\n"
+		for k, item in ipairs(bundle) do
+			result = result .. "\t\t\t" .. formatValue(item)
+			if k < #bundle then
+				result = result .. ",\n"
+			else
+				result = result .. "\n"
+			end
+		end
+		result = result .. "\t\t]"
+		if j < #customBundles then
+			result = result .. ",\n"
+		else
+			result = result .. "\n"
+		end
+	end
+	result = result .. "\t],\n"
+
+	-- 3. Processing DefaultAnims
 	local defaultAnims = data["DefaultAnims"] or {}
 	result = result .. '\t"DefaultAnims": \n\t\t['
 	for j, id in ipairs(defaultAnims) do
@@ -1604,7 +1988,7 @@ local function FormatJSON(data)
 	end
 	result = result .. "],\n"
 
-	-- 3. Processing ToolActionAnims
+	-- 4. Processing ToolActionAnims
 	local toolAction = data["ToolActionAnims"] or {}
 	result = result .. '\t"ToolActionAnims": \n\t\t['
 	for j, id in ipairs(toolAction) do
@@ -1613,7 +1997,7 @@ local function FormatJSON(data)
 	end
 	result = result .. "],\n"
 
-	-- 4. Processing ToolIdleAnims
+	-- 5. Processing ToolIdleAnims
 	local toolIdle = data["ToolIdleAnims"] or {}
 	result = result .. '\t"ToolIdleAnims": \n\t\t['
 	for j, id in ipairs(toolIdle) do
@@ -1622,7 +2006,7 @@ local function FormatJSON(data)
 	end
 	result = result .. "],\n"
 
-	-- 5. Processing EmoteWheelEmotes (Добавлена запятая в конце, так как теперь это не последний элемент!)
+	-- 6. Processing EmoteWheelEmotes
 	local EmoteWheel = data["EmoteWheelEmotes"] or {}
 	result = result .. '\t"EmoteWheelEmotes": \n\t\t['
 	for j, id in ipairs(EmoteWheel) do
@@ -1631,11 +2015,10 @@ local function FormatJSON(data)
 	end
 	result = result .. "],\n" 
 
-	-- 6. Processing AdditionalData (В одну строку)
+	-- 7. Processing AdditionalData
 	local additional = data["AdditionalData"] or {}
 	result = result .. '\t"AdditionalData": {\n\t\t'
 
-	-- Сначала собираем все пары ключ-значение во временный массив
 	local pairsList = {}
 	for key, val in pairs(additional) do
 		local valueStr = ""
@@ -1649,7 +2032,6 @@ local function FormatJSON(data)
 		table.insert(pairsList, '"' .. tostring(key) .. '": ' .. valueStr)
 	end
 
-	-- Соединяем их через запятую с пробелом
 	result = result .. table.concat(pairsList, ", ")
 	result = result .. "\n\t}\n"
 
@@ -1657,17 +2039,18 @@ local function FormatJSON(data)
 	return result
 end
 
+
 local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, LayoutOrder, AnimId, FadeTime, AnimSpeed, AnimType, Looped)
 	local targetNumber = tostring(game.GameId)
 	local folderPath = "EmoterData/SpecificAnims"
 	local targetFilePath = nil
 	local fileFound = false
-	
+
 	if AnimId == "" or AnimId == nil then
-		game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error!", Text = "You need to have AnimId to add new animation!", Duration = 3})
+		Notify({Title = "Error!", Text = "You need to have AnimId to add new animation!", Time = 3})
 		return
 	elseif (ButtonName == "" or ButtonText == "") and Category == "Emote" then
-		game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error!", Text = "You need to have ButtonName and ButtonText to add new emote!", Duration = 3})
+		Notify({Title = "Error!", Text = "You need to have ButtonName and ButtonText to add new emote!", Time = 3})
 		return
 	end
 
@@ -1701,6 +2084,7 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 
 	local data = {
 		["CustomEmotes"] = {},
+		["CustomBundles"] = {},
 		["DefaultAnims"] = {},
 		["ToolActionAnims"] = {},
 		["ToolIdleAnims"] = {}
@@ -1712,7 +2096,7 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 			data = decoded 
 		else
 			warn("[AnimId Detector]: Error in JSON structure in file. Please fix an error and try again.")
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error", Text = "Error in JSON structure in file. Please fix an error and try again", Duration = 3})
+			Notify({Title = "Error!", Text = "Error in JSON structure in file. Please fix an error and try again", Time = 3})
 			return
 		end
 	else
@@ -1728,7 +2112,8 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 		for _, emote in ipairs(data["CustomEmotes"]) do
 			if emote[5] == tonumber(animIdStr) then
 				warn(string.format("[AnimId Detector]: There's already anim with Id %s named '%s'", animIdStr, emote[1]))
-				game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error", Text = "There's already anim with Id "..animIdStr.." named "..emote[1], Duration = 3})
+				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..animIdStr.."</b> named <b>"..emote[1].."</b>", Time = 3})
+				--game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error", Text = "There's already anim with Id "..animIdStr.." named "..emote[1], Duration = 3})
 				SameId = true
 				break
 			end
@@ -1737,7 +2122,7 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 		for _, emote in ipairs(data["DefaultAnims"]) do
 			if emote == animIdStr then
 				warn(string.format("[AnimId Detector]: There's already anim with Id %s", animIdStr))
-				game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error", Text = "There's already anim with Id "..animIdStr, Duration = 3})
+				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..animIdStr, Time = 3})
 				SameId = true
 				break
 			end
@@ -1746,7 +2131,7 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 		for _, emote in ipairs(data["ToolActionAnims"]) do
 			if emote == animIdStr then
 				warn(string.format("[AnimId Detector]: There's already anim with Id %s", animIdStr))
-				game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error", Text = "There's already anim with Id "..animIdStr, Duration = 3})
+				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..animIdStr, Time = 3})
 				SameId = true
 				break
 			end
@@ -1755,7 +2140,7 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 		for _, emote in ipairs(data["ToolIdleAnims"]) do
 			if emote == animIdStr then
 				warn(string.format("[AnimId Detector]: There's already anim with Id %s", animIdStr))
-				game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error", Text = "There's already anim with Id "..animIdStr, Duration = 3})
+				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..animIdStr, Time = 3})
 				SameId = true
 				break
 			end
@@ -1820,17 +2205,17 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 		print("[AnimId Detector]: Animation '" ..FinalName.." and Id " ..animIdStr.. "' Successfully Added")
 
 		if Category == "Emote" then
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Saved as Emote!", Text = "Added Emote to SpecAnims file", Duration = 3})
+			Notify({Title = "Saved as Custom Emote!", Text = "Added animation to file", Time = 3})
 		elseif Category == "DefaultAnim" then
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Saved as DefaultAnim!", Text = "Added DefaultAnim to SpecAnims file", Duration = 3})
+			Notify({Title = "Saved as Default Animation!", Text = "Added animation to file", Time = 3})
 		elseif Category == "ToolActionAnim" then
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Saved as ToolActionAnim!", Text = "Added ToolActionAnim to SpecAnims file", Duration = 3})
+			Notify({Title = "Saved as ToolAction Animation!", Text = "Added animation to file", Time = 3})
 		elseif Category == "ToolIdleAnim" then
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Saved as ToolIdleAnim!", Text = "Added ToolIdleAnim to SpecAnims file", Duration = 3})
+			Notify({Title = "Saved as ToolIdle Animation!", Text = "Added animation to file", Time = 3})
 		end
 	else
 		warn("[AnimId Detector]: An error occured while saving: " .. tostring(errWrite))
-		game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error", Text = "An error occured while saving", Duration = 3})
+		Notify({Title = "Error!", Text = "An error occured while saving. Check in Dev console to see details", Time = 3})
 	end
 end
 
@@ -2039,16 +2424,19 @@ CharStartButton.MouseButton1Click:connect(function()
 		local pathInput = ModelValue.Text
 		if pathInput == "" then
 			Character = Player.Character or Player.CharacterAdded:Wait()
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Start", Text = "Searching for animations...", Duration = 3})
+			Notify({Title = "Started searching...", Text = "Searching for animations...", Time = 3})
 			return
 		end
 		local foundObject = findObjectByPath(pathInput)
 
 		if foundObject then
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Start", Text = "Searching for animations...", Duration = 3})
+			Notify({Title = "Started searching...", Text = "Searching for animations...", Time = 3})
 			Character = foundObject
 		else
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error", Text = "No such Character!", Duration = 3})
+			Notify({Title = "Error!", Text = "Couldn't find Character you typed", Time = 3})
+			CharOperationActive = false
+			CharStartButton.Image = "rbxassetid://8215093320"
+			return
 		end
 	else
 		CharStartButton.Image = "rbxassetid://8215093320"
@@ -2063,16 +2451,15 @@ ObjectStartButton.MouseButton1Click:connect(function()
 		local pathInput = ObjectModelValue.Text
 		if pathInput == "" then
 			ObjectModel = TargetAnimObjServices
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Start", Text = "Searching for animations...", Duration = 3})
+			Notify({Title = "Started searching...", Text = "Searching for animations...", Time = 3})
 			return
 		end
 		local foundModelObject = findObjectByPath(pathInput, true)
 
 		if foundModelObject then
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Start", Text = "Searching for animations...", Duration = 3})
 			ObjectModel = foundModelObject
 		else
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error", Text = "No such Object!", Duration = 3})
+			Notify({Title = "Error!", Text = "Couldn't find Object/folder you typed", Time = 3})
 		end
 	else
 		ObjectStartButton.Image = "rbxassetid://8215093320"

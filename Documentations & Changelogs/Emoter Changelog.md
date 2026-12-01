@@ -1,3 +1,7 @@
+### V6 BETA 4 (V5.994):
+- Changed logic of BundleAnimations data in files
+- *shrinked functions for adding data from files in script* (doesn't change anything for users)
+
 ## V6 BETA (V5.993):
 - **Added new ANIMATION BUNDLES feature! It works just like Animation bundles in Roblox (Running, Walking, Idle, Jumping, Swimming and more), But with more features and more customizable, and you can switch between their animations freely. I will add more information, Tutorials and AIDD functions later**
 - Along with new big feature, some things, related to Movement animations, was changed to be close to original "Animate" script:

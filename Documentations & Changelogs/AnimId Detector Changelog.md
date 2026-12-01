@@ -1,6 +1,7 @@
 ### V3.6:
 - Changed notification system
 - Added CustomBundles category compatibility (Emoter BETA)
+- Searching operation won't start if it couldn't find character/object you typed
 
 ### V3.5:
 - Added GUI close function

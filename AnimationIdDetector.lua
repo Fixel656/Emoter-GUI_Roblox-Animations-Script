@@ -2460,6 +2460,9 @@ ObjectStartButton.MouseButton1Click:connect(function()
 			ObjectModel = foundModelObject
 		else
 			Notify({Title = "Error!", Text = "Couldn't find Object/folder you typed", Time = 3})
+			ObjectOperationActive = false
+			ObjectStartButton.Image = "rbxassetid://8215093320"
+			return
 		end
 	else
 		ObjectStartButton.Image = "rbxassetid://8215093320"

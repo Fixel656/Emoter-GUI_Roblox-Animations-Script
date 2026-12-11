@@ -1,3 +1,17 @@
+## V4:
+- Added Bundle creating for SaveToEmoter. Along with it SaveToEmoter Menu now can be moved separately from MainFrame
+- Now when you press Save button on detection result, it will be still interactible but change color
+- Now you will be notified normally if Character is destroyed and function will be stopped
+- Added some features from Emoter
+- Now you can add emotes with the same AnimationId, but you will be warned
+- Added button to clear DetectionResults list
+- Now Character and object searching is much easer:
+ - Added subsection for Character detection - you can search character by player
+ - You will see if you type Character name or path wrong
+- Added StarterPack to default sections in whick animation objects are searching
+- Added Settings (a bit empty for now)
+- Other changes and fixes
+
 ### V3.6:
 - Changed notification system
 - Added CustomBundles category compatibility (Emoter BETA)

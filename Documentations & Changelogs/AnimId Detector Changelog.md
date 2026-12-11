@@ -10,7 +10,11 @@
  - You will see if you type Character name or path wrong
 - Added StarterPack to default sections in whick animation objects are searching
 - Added Settings (a bit empty for now)
+- Added counter for searching results
 - Other changes and fixes
+
+<img width="500" height="579" alt="image" src="https://github.com/user-attachments/assets/594435ed-c417-495b-af37-77720be50772" />
+
 
 ### V3.6:
 - Changed notification system

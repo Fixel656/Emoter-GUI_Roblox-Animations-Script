@@ -1,38 +1,145 @@
---[[V3.6
+--[[V4
 AnimationIdDetector by Fixel
 DO NOT COPY AND CLAIM AS YOUR OWN, if you are using some of the script for your own, 
 credit is highly appreciated!]]
 
-local HttpService = game:GetService("HttpService")
+HttpService = game:GetService("HttpService")
+GUIActive = true
+ScriptVersion = 4
 
-local AnimIdDetector = Instance.new("ScreenGui")
-local MainFrame = Instance.new("Frame")
-local ResultsListFrame = Instance.new("ScrollingFrame")
-local AnimObjResultsListFrame = Instance.new("ScrollingFrame")
+Player = game.Players.LocalPlayer
+Character = Player.Character or Player.CharacterAdded:Wait()
 
-local SideFrame = Instance.new("Frame")
-local SideFrameTitle = Instance.new("TextLabel")
-local SFDestroyGUI = Instance.new("TextButton")
-local OpenGUI = Instance.new("ImageButton")
+CharOperationActive = false
+ObjectOperationActive = false
+CharFunctionActive = false
+ObjectFunctionActive = false
+UsePlayerValue = false
 
-local GuiTopFrame = Instance.new("Frame")
-local DestroyGUI = Instance.new("TextButton")
-local Title = Instance.new("TextLabel")
+DetectDefaultAnims = false
+DetectAllCharacters = false
+DragDelay = 0.1
 
-local GuiBottomFrame = Instance.new("Frame")
-local CharStartButton = Instance.new("ImageButton")
-local ModelValue = Instance.new("TextBox")
-local ObjectStartButton = Instance.new("ImageButton")
-local ObjectModelValue = Instance.new("TextBox")
+--GUI Objects
+AnimIdDetector = Instance.new("ScreenGui")
+MainFrame = Instance.new("Frame")
+ResultsListFrame = Instance.new("ScrollingFrame")
+AnimObjResultsListFrame = Instance.new("ScrollingFrame")
+ResultsClearButton = Instance.new("ImageButton")
+ExportButton = Instance.new("ImageButton")
+AnimsCount = Instance.new("TextLabel")
 
-local ObjectNameBox = Instance.new("TextBox")
-local TextNameBox = Instance.new("TextBox")
-local AnimIdBox = Instance.new("TextBox")
+SideFrame = Instance.new("Frame")
+SideFrameTitle = Instance.new("TextLabel")
+SFDestroyGUI = Instance.new("TextButton")
+OpenGUI = Instance.new("ImageButton")
 
-local ViewportFrame = Instance.new("ViewportFrame")
-local ClonedChar = nil
+GuiTopFrame = Instance.new("Frame")
+TipLabel = Instance.new("TextLabel")
+DestroyGUI = Instance.new("TextButton")
+Title = Instance.new("TextLabel")
+CloseGUI = Instance.new("ImageButton")
+AnimTypeButton = Instance.new("ImageButton")
+SaveToEmoterButton = Instance.new("ImageButton")
+SettingsButton = Instance.new("ImageButton")
 
-local TargetAnimObjServices = {
+GuiBottomFrame = Instance.new("Frame")
+CharStartButton = Instance.new("ImageButton")
+ModelValue = Instance.new("TextBox")
+ErrorMark = Instance.new("TextLabel")
+ObjectStartButton = Instance.new("ImageButton")
+ObjectModelValue = Instance.new("TextBox")
+ObjectErrorMark = Instance.new("TextLabel")
+PlayerValue = Instance.new("TextButton")
+ChangeSearchTypeButton = Instance.new("ImageButton")
+
+SettingsFrame = Instance.new("Frame") --Settings
+GuiName = Instance.new("TextLabel")
+AutorText = Instance.new("TextLabel")
+VersionText = Instance.new("TextLabel")
+SettingsStuff = Instance.new("ScrollingFrame")
+DragDelayOption = Instance.new("Frame")
+DragOptionText = Instance.new("TextLabel")
+DelayNumBox = Instance.new("TextBox")
+MoreButtonsFrame = Instance.new("Frame")
+SaveSettingsButton = Instance.new("ImageButton")
+LaunchEmoterButton = Instance.new("ImageButton")
+ResetButton = Instance.new("ImageButton")
+GithubLinkButton = Instance.new("ImageButton")
+
+SaveToEmoterFrame = Instance.new("Frame")
+STEFGuiTopFrame = Instance.new("Frame")
+STETitle = Instance.new("TextLabel")
+GeneralPageButton = Instance.new("TextButton")
+BundlePageButton = Instance.new("TextButton")
+
+GeneralFrame = Instance.new("Frame")
+TextsFrame = Instance.new("Frame")
+ObjectNameBox = Instance.new("TextBox")
+TextNameBox = Instance.new("TextBox")
+AnimIdBox = Instance.new("TextBox")
+NumbersFrame = Instance.new("Frame")
+LayoutBox = Instance.new("TextBox")
+FadeTimeBox = Instance.new("TextBox")
+AnimSpeedBox = Instance.new("TextBox")
+ChoosableFrame = Instance.new("Frame")
+ScrollingFrameBox = Instance.new("Frame")
+R6Button = Instance.new("TextButton")
+R15Button = Instance.new("TextButton")
+SpecificButton = Instance.new("TextButton")
+PriorityBox = Instance.new("Frame")
+LowButton = Instance.new("TextButton")
+HighButton = Instance.new("TextButton")
+LoopBox = Instance.new("ImageButton")
+PausedBox = Instance.new("Frame")
+PauseButton = Instance.new("TextButton")
+PausedTextBox = Instance.new("TextBox")
+RunningBox = Instance.new("Frame")
+RunningButton = Instance.new("TextButton")
+RunningTextBox = Instance.new("TextBox")
+IdleBox = Instance.new("Frame")
+IdleButton = Instance.new("TextButton")
+PlayableAnimSaveButton = Instance.new("ImageButton")
+DefaultAnimSaveButton = Instance.new("ImageButton")
+ToolIdleSaveButton = Instance.new("ImageButton")
+ToolActionSaveButton = Instance.new("ImageButton")
+
+BundlesFrame = Instance.new("Frame")
+BFTextsFrame = Instance.new("Frame")
+BFObjectNameBox = Instance.new("TextBox")
+BFTextNameBox = Instance.new("TextBox")
+BFAnimIdBox = Instance.new("TextBox")
+BFAltAnimIdBox = Instance.new("TextBox")
+BFNumbersFrame = Instance.new("Frame")
+BFFadeTimeBox = Instance.new("TextBox")
+BFAnimSpeedBox = Instance.new("TextBox")
+BFChoosableFrame = Instance.new("ScrollingFrame")
+BFPriorityBox = Instance.new("Frame")
+BFLowButton = Instance.new("TextButton")
+BFHighButton = Instance.new("TextButton")
+TypeMenu = Instance.new("TextButton")
+BFRunningBox = Instance.new("Frame")
+BFRunningMinTextBox = Instance.new("TextBox")
+BFRunningMaxTextBox = Instance.new("TextBox")
+BFOnJumpButton = Instance.new("TextButton")
+BFLoopBox = Instance.new("ImageButton")
+AddBundleAnimButton = Instance.new("ImageButton")
+RunningLockedFrame = Instance.new("Frame")
+BFResultPreviewFrame = Instance.new("Frame")
+BundleDataFrame = Instance.new("Frame")
+BFBundleName = Instance.new("TextBox")
+BFBundleText = Instance.new("TextBox")
+BFResultsFrame = Instance.new("ScrollingFrame")
+BundleClearButton = Instance.new("ImageButton")
+BundleSaveButton = Instance.new("ImageButton")
+
+ViewportFrame = Instance.new("ViewportFrame")
+BundlePosEvent = Instance.new("BindableEvent")
+ClonedChar = nil
+IsDragging = false
+IsInStudio = game:GetService("RunService"):IsStudio()
+
+TargetAnimObjServices = {
 	game:GetService("Workspace"),
 	game:GetService("ReplicatedStorage"),
 	game:GetService("ReplicatedFirst"),
@@ -41,39 +148,50 @@ local TargetAnimObjServices = {
 	game:GetService("StarterPack"),
 	game:GetService("StarterPlayer"),
 }
-local Player = game.Players.LocalPlayer
-local Character = Player.Character or Player.CharacterAdded:Wait()
-local Humanoid = Character:WaitForChild("Humanoid")
-local ObjectModel = TargetAnimObjServices
+ObjectModel = TargetAnimObjServices
 
-local CharOperationActive = false
-local ObjectOperationActive = false
-local DetectDefaultAnims = true
-
-local CharFunctionActive = true
-local ObjectFunctionActive = true
-
-local BgColor = Color3.fromRGB(137, 165, 255)
-local ScrollBgColor = Color3.fromRGB(240, 255, 255)
-local UiButColor = Color3.new(0, 0, 0) -- Color of GUI's buttons and Texts
-local ButtonCol = Color3.fromRGB(192, 191, 211) -- R6 Button Color
-local ButtonSelectCol = Color3.fromRGB(255, 255, 255) -- R6 Button darker color
+BgColor = Color3.fromRGB(137, 165, 255)
+ScrollBgColor = Color3.fromRGB(240, 255, 255)
+UiButColor = Color3.new(0, 0, 0) -- Color of GUI's buttons and Texts
+ButtonCol = Color3.fromRGB(192, 191, 211) -- R6 Button Color
+ButtonSelectCol = Color3.fromRGB(255, 255, 255) -- R6 Button darker color
+TextBgColor = Color3.fromRGB(255, 255, 255)
 
 --SaveToEmoterData
-local Looped = true
-local ScrollFrameType = "Spec"
-local AnimType = ""
-local Priority = "PriorLow"
-local Paused = ""
-local Running = ""
-local Idle = ""
+--General
+Priority = "PriorLow"
+Looped = true
+ScrollFrameType = "Spec"
+AnimType = ""
+Paused = ""
+Running = ""
+Idle = ""
+PausedValue = false
+RunningValue = false
+IdleValue = false
 
-local PausedValue = false
-local RunningValue = false
-local IdleValue = false
+--Bundle
+BundleData = {}
+BFPriority = "PriorLow"
+BFLooped = true
+BFAnimType = "Running"
+BFOnJump = false
+
+local function AddUIListLayout(Object, Data)
+	local UIListLayout = Instance.new("UIListLayout", Object)
+	if Data.Padding             then UIListLayout.Padding = UDim.new(0, Data.Padding) end
+	if Data.FillDirection       then UIListLayout.FillDirection = Enum.FillDirection[Data.FillDirection] end
+	if Data.SortOrder           then UIListLayout.SortOrder = Enum.SortOrder[Data.SortOrder] end
+	if Data.Wraps               then UIListLayout.Wraps = Data.Wraps end
+	if Data.HorizontalAlignment then UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment[Data.HorizontalAlignment] end
+	if Data.VerticalAlignment   then UIListLayout.VerticalAlignment = Enum.VerticalAlignment[Data.VerticalAlignment] end
+	if Data.HorizontalFlex      then UIListLayout.HorizontalFlex = Enum.UIFlexAlignment[Data.HorizontalFlex] end
+	if Data.VerticalFlex        then UIListLayout.VerticalFlex = Enum.UIFlexAlignment[Data.VerticalFlex] end
+	return UIListLayout
+end
 
 local NotificationsSystem
-local function CreateNotificationsFrame()
+function CreateNotificationsFrame()
 	if IsInStudio then
 		if game.Players.LocalPlayer.PlayerGui:FindFirstChild("EmoterNotificationSystem") then NotificationsSystem = game.Players.LocalPlayer.PlayerGui:FindFirstChild("EmoterNotificationSystem") return end
 	else
@@ -81,7 +199,9 @@ local function CreateNotificationsFrame()
 	end
 
 	local NotificationsGui = Instance.new("ScreenGui")
+	NotificationsGui.DisplayOrder = 1000
 	NotificationsGui.Name = "EmoterNotificationSystem"
+	NotificationsGui.ResetOnSpawn = false
 	if IsInStudio then
 		NotificationsGui.Parent = game.Players.LocalPlayer.PlayerGui
 	else
@@ -110,9 +230,9 @@ local function CreateNotificationsFrame()
 	NotificationsSystem = NotificationsGui
 end
 CreateNotificationsFrame()
-
 function Notify(data)
 	task.spawn(function()
+		NotificationsSystem.DisplayOrder = 1000
 		local NotificationsFrame = NotificationsSystem.Notifications
 		local Closed = false
 
@@ -130,7 +250,7 @@ function Notify(data)
 		Main.Size = UDim2.new(1, 0, 1, -28)
 		Main.BackgroundTransparency = 0.45
 		Main.BorderSizePixel = 0
-		Main.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+		Main.BackgroundColor3 = Color3.fromRGB(2, 0, 52) --Special color for AIDD
 		Main.Parent = Notification
 
 		local UICorner = Instance.new("UICorner")
@@ -210,7 +330,7 @@ function Notify(data)
 		Choice1.Size = UDim2.new(0.5, -1, 1, 0)
 		Choice1.BackgroundTransparency = 0.45
 		Choice1.BorderSizePixel = 0
-		Choice1.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+		Choice1.BackgroundColor3 = Color3.fromRGB(2, 0, 52)
 		Choice1.TextSize = 14
 		Choice1.RichText = true
 		Choice1.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -222,7 +342,6 @@ function Notify(data)
 		UICorner1.TopRightRadius = UDim.new(0, 0)
 		UICorner1.BottomRightRadius = UDim.new(0, 0)
 		UICorner1.Parent = Choice1
-
 		local UIStroke1 = Instance.new("UIStroke")
 		UIStroke1.Color = Color3.fromRGB(255, 255, 255)
 		UIStroke1.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -236,7 +355,7 @@ function Notify(data)
 		Choice2.BackgroundTransparency = 0.45
 		Choice2.Position = UDim2.new(1, 0, 0, 0)
 		Choice2.BorderSizePixel = 0
-		Choice2.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+		Choice2.BackgroundColor3 = Color3.fromRGB(2, 0, 52)
 		Choice2.TextSize = 14
 		Choice2.RichText = true
 		Choice2.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -342,15 +461,15 @@ function Notify(data)
 			if data.Choice1Text then
 				Buttons.Choice1.Text = data.Choice1Text
 				Buttons.Choice1.MouseButton1Click:Connect(function()
-					CloseWindow()
 					data.Choice1Function()
+					CloseWindow()
 				end)
 			end
 			if data.Choice2Text then
 				Buttons.Choice2.Text = data.Choice2Text
 				Buttons.Choice2.MouseButton1Click:Connect(function()
-					CloseWindow()
 					data.Choice2Function()
+					CloseWindow()
 				end)
 			else
 				Buttons.Choice2.Visible = false
@@ -424,60 +543,354 @@ end
 
 Notify({Title = "Welcome to Anim Detector!", Text = "Wait for script to load", Time = 5, Image = 88751076321975})
 
-local function AddHoverText(Object, Text)
+local function AddUiPadding(Object, left, right, top, bottom)
+	if typeof(Object) == "string" then
+		for _, UiPart in ipairs(AnimIdDetector:GetDescendants()) do
+			if UiPart.Name == Object then
+				local UIPadding = Instance.new("UIPadding", UiPart)
+				UIPadding.PaddingLeft = UDim.new(0, left)
+				UIPadding.PaddingRight = UDim.new(0, right)
+				UIPadding.PaddingTop = UDim.new(0, top)
+				UIPadding.PaddingBottom = UDim.new(0, bottom)
+			end
+		end
+	else
+		local UIPadding = Instance.new("UIPadding", Object)
+		UIPadding.PaddingLeft = UDim.new(0, left)
+		UIPadding.PaddingRight = UDim.new(0, right)
+		UIPadding.PaddingTop = UDim.new(0, top)
+		UIPadding.PaddingBottom = UDim.new(0, bottom)
+	end
+end
+
+local HoverTextContainer = Instance.new("Frame")
+function AddHTC()
+	HoverTextContainer.Parent = AnimIdDetector
+	HoverTextContainer.ZIndex = 1001
+	HoverTextContainer.Size = UDim2.new(0, 10, 0, 10)
+	HoverTextContainer.BackgroundTransparency = 1
+	HoverTextContainer.Name = "HoversContainer"
+	AddUIListLayout(HoverTextContainer, {Padding = 3, FillDirection = "Horizontal", SortOrder = "LayoutOrder", Wraps = true})
+
+	local mouse = Player:GetMouse()
+	mouse.Move:connect(function()
+		HoverTextContainer.Position = UDim2.new(0, mouse.X, 0, mouse.Y + 85)
+	end)
+end
+AddHTC()
+function AddHoverText(Object, Text, Hotkey)
 	local TextLabel = nil
 	Object.MouseEnter:connect(function()
+		if IsDragging then return end
 		TextLabel = Instance.new("TextLabel")
 		TextLabel.Parent = AnimIdDetector
 		TextLabel.Visible = false
 		TextLabel.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-		TextLabel.Text = Text
+		--TextLabel.BackgroundTransparency = 1
 		TextLabel.AutomaticSize = Enum.AutomaticSize.XY
 		TextLabel.Size = UDim2.new(0, 5, 0, 17)
 		TextLabel.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		TextLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+		--TextLabel.TextTransparency = 1
 		TextLabel.TextSize = 17
 		TextLabel.TextWrapped = true
 		TextLabel.Font = Enum.Font.SourceSans
+		TextLabel.TextXAlignment = Enum.TextXAlignment.Left
+		TextLabel.RichText = true
+
+		if Text.Value then
+			TextLabel.Text = Text.Value
+		else
+			TextLabel.Text = Text
+		end
 
 		local UIPadding = Instance.new("UIPadding")
 		UIPadding.PaddingLeft = UDim.new(0, 2)
-		UIPadding.PaddingRight = UDim.new(0, 4)
+		UIPadding.PaddingRight = UDim.new(0, 2)
 		UIPadding.PaddingBottom = UDim.new(0, 2)
 		UIPadding.Parent = TextLabel
 
 		local UISizeConstraint = Instance.new("UISizeConstraint")
 		UISizeConstraint.Parent = TextLabel
-		UISizeConstraint.MaxSize = Vector2.new(300, 3000)
+		UISizeConstraint.MaxSize = Vector2.new(400, 3000)
 
-		local UserInputService = game:GetService("UserInputService")
-		local mouse = Player:GetMouse()
-		TextLabel.Position = UDim2.new(0, mouse.X, 0, mouse.Y + 25)
+		TextLabel.Size = UDim2.new(0, TextLabel.AbsoluteSize.X, 0, TextLabel.AbsoluteSize.Y)
+		TextLabel.AutomaticSize = Enum.AutomaticSize.None
+		UISizeConstraint:Destroy()
+		TextLabel.Parent = HoverTextContainer
+
 		TextLabel.Visible = true
-		mouse.Move:connect(function()
-			TextLabel.Position = UDim2.new(0, mouse.X, 0, mouse.Y + 25)
-		end)
-		-- Add hover text
+		--game.TweenService:Create(TextLabel, TweenInfo.new(.06), {BackgroundTransparency = 0}):Play() --Deprecated because now it makes visual glitches when moving quickly between objects
+		--game.TweenService:Create(TextLabel, TweenInfo.new(.06), {TextTransparency = 0}):Play()
 	end)
 	Object.MouseLeave:connect(function()
+		if TextLabel == nil then return end
+		--wait(.06)
 		TextLabel:Destroy()
-		-- Destroy hover text
+	end)
+	Object.Destroying:Connect(function()
+		if TextLabel then
+			TextLabel:Destroy()
+		end
 	end)
 end
 
-local function AddVPF()
-	ViewportFrame.Parent = MainFrame
-	ViewportFrame.Visible = false
-	ViewportFrame.BackgroundTransparency = 1
-	ViewportFrame.Size = UDim2.new(0, 225, 1, 0)
-	ViewportFrame.Position = UDim2.new(1, 10, 0, 0)
-	ViewportFrame.BackgroundColor3 = Color3.fromRGB(166, 174, 175)
-	ViewportFrame.Ambient = Color3.fromRGB(175, 175, 175)
-	ViewportFrame.LightColor = Color3.fromRGB(208, 208, 208)
+local MaxCells = 5
+function AddDropdownMenu(Button, Data, CanUseWheel)
+	local IsMenuOpen = false
+	local OptionPos = 1
+	local ButtonSizeX = Button.Size.X.Offset
+	local ButtonSizeY = Button.Size.Y.Offset
+	if ButtonSizeY > 25 then
+		ButtonSizeY = 25
+	end
+	
+	local OriginalData = Data
+	if typeof(Data) ~= "table" then
+		local TabledData = {}
+		for i, v in pairs(Data:GetChildren()) do
+			table.insert(TabledData, v.Name)
+		end
+		table.insert(TabledData, 1, "None")
+		Data = TabledData
+	end
+
+	if Button:IsA("TextButton") then
+		Button.Text = ""
+	elseif Button:IsA("ImageButton") then
+		Button.Image = ""
+	end
+
+	local OutText = Instance.new("TextLabel")
+	OutText.Name = "OutText"
+	OutText.Size = UDim2.new(1, -26, 1, 0)
+	OutText.BackgroundTransparency = 1
+	OutText.Position = UDim2.new(0, 4, 0, 0)
+	OutText.BorderSizePixel = 0
+	OutText.TextTruncate = Enum.TextTruncate.AtEnd
+	OutText.TextSize = ButtonSizeY - 4
+	OutText.TextColor3 = Color3.fromRGB(0, 0, 0)
+	OutText.TextWrapped = true
+	OutText.Font = Enum.Font.SourceSans
+	OutText.TextXAlignment = Enum.TextXAlignment.Left
+	OutText.Parent = Button
+	local Arrow = Instance.new("ImageLabel")
+	Arrow.Name = "Arrow"
+	Arrow.AnchorPoint = Vector2.new(1, 0.5)
+	Arrow.Size = UDim2.new(0, 20, 1, 0)
+	Arrow.BackgroundTransparency = 1
+	Arrow.Position = UDim2.new(1, 0, 0.5, 0)
+	Arrow.Image = "rbxassetid://5143165549"
+	Arrow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+	Arrow.ScaleType = Enum.ScaleType.Fit
+	Arrow.Parent = Button
+	local ChooseFrame = Instance.new("ScrollingFrame")
+	ChooseFrame.Name = "ChooseFrame"
+	ChooseFrame.Visible = false
+	ChooseFrame.AnchorPoint = Vector2.new(0.5, 0)
+	ChooseFrame.BorderSizePixel = 0
+	ChooseFrame.Position = UDim2.new(0.5, 0, 1, 3)
+	ChooseFrame.ClipsDescendants = true
+	ChooseFrame.BackgroundColor3 = Button.BackgroundColor3
+	ChooseFrame.CanvasSize = UDim2.new(0,0,0,0)
+	ChooseFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	ChooseFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 0, 0)
+	ChooseFrame.ScrollBarThickness = 3
+	ChooseFrame.Parent = Button
+	ChooseFrame.Size = UDim2.new(1,0,0,0)
+	local UIListLayout = Instance.new("UIListLayout")
+	UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	UIListLayout.Parent = ChooseFrame
+	local UIStroke = Instance.new("UIStroke")
+	UIStroke.Color = Color3.fromRGB(0, 0, 0)
+	UIStroke.Thickness = 1
+	UIStroke.Parent = ChooseFrame
+
+	local function ToggleMenu()
+		IsMenuOpen = not IsMenuOpen
+		if IsMenuOpen then
+			ChooseFrame.Visible = true
+			Arrow.Rotation = 180
+
+			if #Data > MaxCells then
+				game.TweenService:Create(ChooseFrame, TweenInfo.new(.1), {Size = UDim2.new(1, 0, 0, (ButtonSizeY * MaxCells))}):Play()
+			else
+				game.TweenService:Create(ChooseFrame, TweenInfo.new(.1), {Size = UDim2.new(1, 0, 0, (ButtonSizeY * #Data))}):Play()
+			end
+		else
+			Arrow.Rotation = 0
+			game.TweenService:Create(ChooseFrame, TweenInfo.new(.1), {Size = UDim2.new(1, 0, 0, 0)}):Play()
+			wait(.1)
+			if not IsMenuOpen then
+				ChooseFrame.Visible = false
+			end
+		end
+	end
+	local function WheelUsed(Direction)
+		if IsMenuOpen then return end
+		if Direction == "Forward" then
+			OptionPos = OptionPos + 1
+		elseif Direction == "Backward" then
+			OptionPos = OptionPos - 1
+		end
+		if OptionPos > #Data and Direction == "Forward" then
+			OptionPos = 1
+		elseif OptionPos < 1 and Direction == "Backward" then
+			OptionPos = #Data
+		end
+
+		OutText.Text = Data[OptionPos]
+		if Data[OptionPos] == "None" or Data[OptionPos] == "none" or Data[OptionPos] == "..." then
+			OutText.TextTransparency = 0.3
+		else
+			OutText.TextTransparency = 0
+		end
+	end
+	
+	local function AddOption(Name, Number)
+		local Option = Instance.new("TextButton")
+		Option.Name = "Option"..Number
+		Option.Size = UDim2.new(1, 0, 0, ButtonSizeY)
+		Option.BorderSizePixel = 0
+		Option.BackgroundColor3 = Button.BackgroundColor3
+		Option.TextSize = ButtonSizeY - 4
+		Option.TextColor3 = Color3.fromRGB(0, 0, 0)
+		Option.Text = Name
+		Option.Font = Enum.Font.SourceSans
+		Option.TextXAlignment = Enum.TextXAlignment.Left
+		Option.Parent = ChooseFrame
+
+		local UIPadding = Instance.new("UIPadding")
+		UIPadding.PaddingLeft = UDim.new(0, 4)
+		UIPadding.PaddingRight = UDim.new(0, 3)
+		UIPadding.Parent = Option
+
+		Option.MouseButton1Click:Connect(function()
+			OptionPos = Number
+			OutText.Text = Name
+			if Name == "None" or Name == "none" or Name == "..." then
+				OutText.TextTransparency = 0.3
+			else
+				OutText.TextTransparency = 0
+			end
+			ToggleMenu()
+		end)
+		if typeof(OriginalData) ~= "table" then
+			OriginalData.ChildRemoved:Connect(function(Child)
+				if Child.Name == Name then
+					Option:Destroy()
+				end
+			end)
+		end
+	end
+	for i, v in pairs(Data) do
+		AddOption(v, i)
+	end
+	if typeof(OriginalData) ~= "table" then
+		OriginalData.ChildRemoved:Connect(function(Child)
+			if table.find(Data, Child.Name) then
+				local i = table.find(Data, Child.Name)
+				table.remove(Data, table.find(Data, Child.Name))
+				if OptionPos == i then
+					OutText.Text = Data[1]
+					OptionPos = 1
+					OutText.TextTransparency = 0.3
+				end
+			end
+		end)
+		OriginalData.ChildAdded:Connect(function(Child)
+			table.insert(Data, Child.Name)
+			AddOption(Child.Name, #Data)
+		end)
+	end
+	
+	OutText.Text = Data[1]
+	if Data[1] == "None" or Data[1] == "none" or Data[1] == "..." then
+		OutText.TextTransparency = 0.3
+	end
+
+	Button:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+		IsMenuOpen = false
+		Arrow.Rotation = 0
+		game.TweenService:Create(ChooseFrame, TweenInfo.new(.1), {Size = UDim2.new(1, 0, 0, 0)}):Play()
+		wait(.1)
+		if not IsMenuOpen then
+			ChooseFrame.Visible = false
+		end
+	end)
+
+	Button.MouseButton1Click:Connect(ToggleMenu)
+
+	if CanUseWheel then
+		Button.MouseWheelForward:Connect(function()
+			WheelUsed("Forward")
+		end)
+		Button.MouseWheelBackward:Connect(function()
+			WheelUsed("Backward")
+		end)
+	end
+end
+
+function AddSetting(Setting, Title, Text, LayoutOrder)
+	local OptionButton = Instance.new("TextButton")
+	OptionButton.Name = Title
+	OptionButton.Size = UDim2.new(1, 0, 0, 25)
+	OptionButton.BackgroundTransparency = 1
+	OptionButton.LayoutOrder = LayoutOrder
+	OptionButton.Position = UDim2.new(0, 0, 0.1558714, 0)
+	OptionButton.TextTransparency = 1
+	OptionButton.Parent = SettingsStuff
+	AddUIListLayout(OptionButton, {FillDirection = "Horizontal", Padding = 5, SortOrder = "LayoutOrder", VerticalAlignment = "Center"})
+
+	local CheckImage = Instance.new("ImageLabel")
+	CheckImage.Name = "CheckImage"
+	CheckImage.AnchorPoint = Vector2.new(0, 0.5)
+	CheckImage.Size = UDim2.new(0, 15, 0, 15)
+	CheckImage.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	CheckImage.Position = UDim2.new(0, 0, 0.5, 0)
+	CheckImage.BorderSizePixel = 1
+	CheckImage.BackgroundColor3 = TextBgColor
+	CheckImage.Image = "rbxassetid://130396712201457"
+	CheckImage.ImageColor3 = UiButColor
+	CheckImage.Parent = OptionButton
+	if Setting == true then
+		CheckImage.Image = "rbxassetid://130396712201457"
+	else
+		CheckImage.Image = ""
+	end
+
+	local TextLabel = Instance.new("TextLabel")
+	TextLabel.Size = UDim2.new(0.9500334, -10, 0, 25)
+	TextLabel.BackgroundTransparency = 1
+	TextLabel.Position = UDim2.new(0.115608, 0, 0, 0)
+	TextLabel.TextColor3 = UiButColor
+	TextLabel.TextSize = 14
+	TextLabel.Text = Text
+	TextLabel.Font = Enum.Font.SourceSans
+	TextLabel.TextXAlignment = Enum.TextXAlignment.Left
+	TextLabel.Parent = OptionButton
+
+	local UIPadding = Instance.new("UIPadding")
+	UIPadding.PaddingBottom = UDim.new(0, 2)
+	UIPadding.Parent = TextLabel
+	
+	return OptionButton
+end
+
+function AddVPF(PreviewFrame, FrameParent, Size)
+	PreviewFrame.Parent = FrameParent
+	PreviewFrame.Visible = false
+	PreviewFrame.BackgroundTransparency = 1
+	PreviewFrame.Size = Size
+	PreviewFrame.Position = UDim2.new(1, 10, 0, 0)
+	PreviewFrame.BackgroundColor3 = Color3.fromRGB(166, 174, 175)
+	PreviewFrame.Ambient = Color3.fromRGB(175, 175, 175)
+	PreviewFrame.LightColor = Color3.fromRGB(208, 208, 208)
 	local UICorner = Instance.new("UICorner")
-	UICorner.Parent = ViewportFrame
+	UICorner.Parent = PreviewFrame
 
 	local WorldModel = Instance.new("WorldModel")
-	WorldModel.Parent = ViewportFrame
+	WorldModel.Parent = PreviewFrame
 	local Character = nil
 	local function WaitForChar()
 		while wait() do 
@@ -489,7 +902,7 @@ local function AddVPF()
 	end
 	WaitForChar()
 	wait(0.5)
-	local VPFcam = Instance.new("Camera"); VPFcam.Parent = ViewportFrame
+	local VPFcam = Instance.new("Camera"); VPFcam.Parent = PreviewFrame
 	VPFcam.CameraType = Enum.CameraType.Scriptable
 
 	local targetPosition = nil
@@ -501,24 +914,23 @@ local function AddVPF()
 
 	local targetRotation = CFrame.Angles(0, math.rad(20), 0)
 	VPFcam.CFrame = CFrame.new(targetPosition) * targetRotation
-	ViewportFrame.CurrentCamera = VPFcam
+	PreviewFrame.CurrentCamera = VPFcam
 	VPFcam.FieldOfView = 37
 	Character.Archivable = true
 	ClonedChar = Character:Clone()
 	ClonedChar.Name = "AIDVPFCharacter"
 	ClonedChar.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	ClonedChar.Parent = WorldModel
-	if ClonedChar:FindFirstChild("Animate") then
-		ClonedChar:FindFirstChild("Animate"):Destroy()
-	end
-	if ClonedChar:FindFirstChildOfClass("Tool") then
-		ClonedChar:FindFirstChildOfClass("Tool"):Destroy()
+	for _, v in pairs(ClonedChar:GetDescendants()) do
+		if v:IsA("Sound") or v:IsA("BillboardGui") or v:IsA("Script") or v:IsA("LocalScript") or v:IsA("ModuleScript") or v:IsA("Tool") then
+			v:Destroy()
+		end
 	end
 	ClonedChar:SetPrimaryPartCFrame(CFrame.new(Vector3.new(0,0,-0.4), Vector3.new(0,0,7)))
 end
-AddVPF()
+AddVPF(ViewportFrame, MainFrame, UDim2.new(0, 225, 1, 0))
 
-local function PlayAnim(Object, ID)
+function PlayAnim(Object, ID)
 	local Anim = Instance.new("Animation")
 	Anim.AnimationId = "rbxassetid://".. ID
 	local track = Player.Character:WaitForChild("Humanoid"):LoadAnimation(Anim)
@@ -547,7 +959,7 @@ local function PlayAnim(Object, ID)
 	end)
 end
 
-local function createUniqueObject(Object, Name, parent)
+function createUniqueObject(Object, Name, parent)
 	local finalName = Name
 	local counter = 1
 	while parent:FindFirstChild(finalName) do
@@ -557,8 +969,7 @@ local function createUniqueObject(Object, Name, parent)
 	Object.Name = finalName
 	return Object
 end
-
-local function AddResult(Name, Id, Priority, ObjectPath)
+function AddResult(Name, Id, Priority, ObjectPath)
 	if Id == nil or Id == "" then return end
 
 	local ResultFrame = Instance.new("Frame")
@@ -577,10 +988,11 @@ local function AddResult(Name, Id, Priority, ObjectPath)
 	ResultFrame.Position = UDim2.new(0.1201044, 0, 0.137931, 0)
 	ResultFrame.BorderSizePixel = 0
 	ResultFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	AddUIListLayout(ResultFrame, {FillDirection = "Horizontal", SortOrder = "LayoutOrder", Wraps = true, VerticalFlex = "Fill"})
 
 	AnimNameText.Name = "AnimNameText"
 	AnimNameText.LayoutOrder = 0
-	AnimNameText.Size = UDim2.new(0, 150, 0, 37)
+	AnimNameText.Size = UDim2.new(0, 151, 0, 37)
 	AnimNameText.BorderColor3 = Color3.fromRGB(0, 0, 0)
 	AnimNameText.BackgroundTransparency = 1
 	AnimNameText.Position = UDim2.new(0.1331593, 0, 0, 0)
@@ -601,7 +1013,6 @@ local function AddResult(Name, Id, Priority, ObjectPath)
 	AnimIdText.BorderColor3 = Color3.fromRGB(0, 0, 0)
 	AnimIdText.BackgroundTransparency = 1
 	AnimIdText.Position = UDim2.new(0.5718015, 0, 0.2432432, 0)
-	AnimIdText.BorderSizePixel = 0
 	AnimIdText.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	AnimIdText.TextSize = 31
 	AnimIdText.TextColor3 = Color3.fromRGB(0, 0, 0)
@@ -614,10 +1025,7 @@ local function AddResult(Name, Id, Priority, ObjectPath)
 	PriorityText.Name = "PriorityText"
 	PriorityText.LayoutOrder = 2
 	PriorityText.Size = UDim2.new(0, 72, 0, 37)
-	PriorityText.BorderColor3 = Color3.fromRGB(0, 0, 0)
 	PriorityText.BackgroundTransparency = 1
-	PriorityText.BorderSizePixel = 0
-	PriorityText.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	PriorityText.Text = "-"
 	PriorityText.TextSize = 29
 	PriorityText.TextColor3 = Color3.fromRGB(0, 0, 0)
@@ -641,21 +1049,17 @@ local function AddResult(Name, Id, Priority, ObjectPath)
 	UIPadding.PaddingLeft = UDim.new(0, 3)
 	UIPadding.PaddingRight = UDim.new(0, 3)
 	UIPadding.Parent = PriorityText
-
 	local UIStroke = Instance.new("UIStroke")
 	UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	UIStroke.Parent = AnimIdText
-
 	local UIPadding1 = Instance.new("UIPadding")
 	UIPadding1.PaddingLeft = UDim.new(0, 3)
 	UIPadding1.PaddingRight = UDim.new(0, 3)
 	UIPadding1.Parent = AnimNameText
-
 	local UIPadding2 = Instance.new("UIPadding")
 	UIPadding2.PaddingLeft = UDim.new(0, 3)
 	UIPadding2.PaddingRight = UDim.new(0, 3)
 	UIPadding2.Parent = AnimIdText
-
 	local UICorner = Instance.new("UICorner")
 	UICorner.TopLeftRadius = UDim.new(0, 5)
 	UICorner.CornerRadius = UDim.new(0, 5)
@@ -663,10 +1067,8 @@ local function AddResult(Name, Id, Priority, ObjectPath)
 	UICorner.BottomRightRadius = UDim.new(0, 5)
 	UICorner.BottomLeftRadius = UDim.new(0, 5)
 	UICorner.Parent = ResultFrame
-
 	local UIStroke1 = Instance.new("UIStroke")
 	UIStroke1.Parent = ResultFrame
-
 	local UICorner = Instance.new("UICorner")
 	UICorner.TopLeftRadius = UDim.new(0, 5)
 	UICorner.CornerRadius = UDim.new(0, 5)
@@ -674,16 +1076,8 @@ local function AddResult(Name, Id, Priority, ObjectPath)
 	UICorner.BottomRightRadius = UDim.new(0, 5)
 	UICorner.BottomLeftRadius = UDim.new(0, 5)
 	UICorner.Parent = SaveButton
-
 	local UIStroke = Instance.new("UIStroke")
 	UIStroke.Parent = SaveButton
-
-	local UIListLayout = Instance.new("UIListLayout")
-	UIListLayout.FillDirection = Enum.FillDirection.Horizontal
-	UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	UIListLayout.Wraps = true
-	UIListLayout.VerticalFlex = Enum.UIFlexAlignment.Fill
-	UIListLayout.Parent = ResultFrame
 
 	AnimNameText.Text = Name
 	if Id ~= nil or Id ~= "" then
@@ -695,8 +1089,11 @@ local function AddResult(Name, Id, Priority, ObjectPath)
 		PriorityText.Text = "[Path]"
 	end
 
+	local Saved = false
 	SaveButton.MouseButton1Click:Connect(function()
-		if game:GetService("RunService"):IsStudio() then
+		if Saved then return end
+		Saved = true
+		if IsInStudio then
 			if not workspace:FindFirstChild("AnimsFolder") then
 				local AnimsFolder = Instance.new("Folder")
 				AnimsFolder.Name = "AnimsFolder"
@@ -717,13 +1114,15 @@ local function AddResult(Name, Id, Priority, ObjectPath)
 			createUniqueObject(SaveFile, SaveFile.Name, game.CoreGui.AnimsFolder)
 			SaveFile:SetAttribute("Id", Id)
 		end
-		SaveButton.ImageTransparency = 0.5
-		SaveButton.Interactable = false
+		SaveButton.BackgroundColor3 = Color3.fromRGB(221, 177, 0)
 	end)
 	SaveButton.MouseButton2Click:Connect(function()
 		ObjectNameBox.Text = string.gsub(Name, "%s", "")
 		TextNameBox.Text = Name
 		AnimIdBox.Text = Id
+		BFObjectNameBox.Text = string.gsub(Name, "%s", "")
+		BFTextNameBox.Text = Name
+		BFAnimIdBox.Text = Id
 	end)
 
 	PlayAnim(ResultFrame, Id)
@@ -733,11 +1132,277 @@ local function AddResult(Name, Id, Priority, ObjectPath)
 	end
 end
 
+function AddBundleResult(Category, Data)
+	local ResultFrame = Instance.new("Frame")
+	local PositionBox = Instance.new("TextBox")
+	local AnimNameText = Instance.new("TextLabel")
+	local AnimIdText = Instance.new("TextLabel")
+	local TypeText = Instance.new("TextLabel")
+	local FadeTimeText = Instance.new("TextLabel")
+	local SpeedText = Instance.new("TextLabel")
+	local DeleteButton = Instance.new("ImageButton")
+
+	local Position = 1
+	local Name = Data[1]
+	local Text = Data[2]
+	local Id = Data[3]
+	local FadeTime = Data[4]
+	local Speed = Data[5]
+	local Type = tostring(Data[6])
+	local Looped = Data[7]
+
+	ResultFrame.Name = "Result"
+	ResultFrame.Size = UDim2.new(1, 0, 0, 22)
+	ResultFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	ResultFrame.Position = UDim2.new(0, 0, 0.2380952, 0)
+	ResultFrame.BorderSizePixel = 1
+	ResultFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	ResultFrame.Parent = BFResultsFrame
+
+	local UIListLayout = Instance.new("UIListLayout")
+	UIListLayout.FillDirection = Enum.FillDirection.Horizontal
+	UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	UIListLayout.Wraps = true
+	UIListLayout.VerticalFlex = Enum.UIFlexAlignment.Fill
+	UIListLayout.Parent = ResultFrame
+
+	TypeText.Name = "TypeText"
+	TypeText.Size = UDim2.new(0, 68, 0, 22)
+	TypeText.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	TypeText.LayoutOrder = 3
+	TypeText.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	TypeText.TextColor3 = Color3.fromRGB(0, 0, 0)
+	TypeText.Font = Enum.Font.SourceSansBold
+	TypeText.TextScaled = true
+	TypeText.Parent = ResultFrame
+	local UIPadding = Instance.new("UIPadding")
+	UIPadding.PaddingLeft = UDim.new(0, 3)
+	UIPadding.PaddingRight = UDim.new(0, 3)
+	UIPadding.Parent = TypeText
+
+	SpeedText.Name = "SpeedText"
+	SpeedText.Size = UDim2.new(0, 40, 1, 0)
+	SpeedText.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	SpeedText.LayoutOrder = 5
+	SpeedText.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	SpeedText.TextColor3 = Color3.fromRGB(0, 0, 0)
+	SpeedText.Font = Enum.Font.SourceSansBold
+	SpeedText.TextScaled = true
+	SpeedText.Parent = ResultFrame
+	local UIPadding1 = Instance.new("UIPadding")
+	UIPadding1.PaddingLeft = UDim.new(0, 3)
+	UIPadding1.PaddingRight = UDim.new(0, 3)
+	UIPadding1.Parent = SpeedText
+
+	FadeTimeText.Name = "FadeTimeText"
+	FadeTimeText.Size = UDim2.new(-0.0071259, 37, 1, 0)
+	FadeTimeText.LayoutOrder = 4
+	FadeTimeText.BackgroundTransparency = 1
+	FadeTimeText.TextColor3 = Color3.fromRGB(0, 0, 0)
+	FadeTimeText.Font = Enum.Font.SourceSansBold
+	FadeTimeText.TextScaled = true
+	FadeTimeText.Parent = ResultFrame
+	local UIPadding2 = Instance.new("UIPadding")
+	UIPadding2.PaddingLeft = UDim.new(0, 3)
+	UIPadding2.PaddingRight = UDim.new(0, 3)
+	UIPadding2.Parent = FadeTimeText
+
+	DeleteButton.Name = "DeleteButton"
+	DeleteButton.Size = UDim2.new(0, 15, 0, 22)
+	DeleteButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	DeleteButton.LayoutOrder = 6
+	DeleteButton.BorderSizePixel = 0
+	DeleteButton.BackgroundColor3 = Color3.fromRGB(255, 38, 38)
+	DeleteButton.ScaleType = Enum.ScaleType.Fit
+	DeleteButton.ImageColor3 = Color3.fromRGB(0, 0, 0)
+	DeleteButton.Image = "rbxassetid://135341415849911"
+	DeleteButton.Parent = ResultFrame
+
+	PositionBox.Name = "Position"
+	PositionBox.Size = UDim2.new(0, 20, 0, 22)
+	PositionBox.BackgroundTransparency = 1
+	PositionBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+	PositionBox.Text = "1"
+	PositionBox.CursorPosition = -1
+	PositionBox.Font = Enum.Font.SourceSansBold
+	PositionBox.ClearTextOnFocus = false
+	PositionBox.TextScaled = true
+	PositionBox.Parent = ResultFrame
+	local UIPadding3 = Instance.new("UIPadding")
+	UIPadding3.PaddingLeft = UDim.new(0, 3)
+	UIPadding3.PaddingRight = UDim.new(0, 3)
+	UIPadding3.Parent = PositionBox
+
+	AnimNameText.Name = "AnimNameText"
+	AnimNameText.Size = UDim2.new(0, 92, 0, 22)
+	AnimNameText.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	AnimNameText.LayoutOrder = 1
+	AnimNameText.Position = UDim2.new(0.5795724, 0, 0, 0)
+	AnimNameText.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	AnimNameText.TextColor3 = Color3.fromRGB(0, 0, 0)
+	AnimNameText.Font = Enum.Font.SourceSansBold
+	AnimNameText.TextScaled = true
+	AnimNameText.Parent = ResultFrame
+	local UIPadding4 = Instance.new("UIPadding")
+	UIPadding4.PaddingLeft = UDim.new(0, 3)
+	UIPadding4.PaddingRight = UDim.new(0, 3)
+	UIPadding4.Parent = AnimNameText
+
+	AnimIdText.Name = "AnimIdText"
+	AnimIdText.Size = UDim2.new(0, 152, 0, 22)
+	AnimIdText.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	AnimIdText.LayoutOrder = 1
+	AnimIdText.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	AnimIdText.TextColor3 = Color3.fromRGB(0, 0, 0)
+	AnimIdText.Font = Enum.Font.SourceSansBold
+	AnimIdText.TextScaled = true
+	AnimIdText.Parent = ResultFrame
+	local UIPadding5 = Instance.new("UIPadding")
+	UIPadding5.PaddingLeft = UDim.new(0, 3)
+	UIPadding5.PaddingRight = UDim.new(0, 3)
+	UIPadding5.Parent = AnimIdText
+
+	AnimNameText.Text = Name
+	AddHoverText(AnimNameText, "<b>AnimName:</b> "..Name.."\n<b>AnimText:</b> "..Text)
+
+	if typeof(Id) == "table" then
+		AnimIdText.Text = Id[1].." +"
+		AddHoverText(AnimIdText, "<b>AnimId:</b> "..Id[1].."\n<b>Alt AnimId:</b> "..Id[2])
+	else
+		AnimIdText.Text = Id
+		AddHoverText(AnimIdText, "<b>AnimId:</b> "..Id)
+	end
+
+	TypeText.Text = "["..Category.."]"
+	local Priority = "\n<b>Priority:</b> "..(string.match(Type, "PriorLow") or string.match(Type, "PriorHigh"))
+	local MinSpeed = ""
+	local MaxSpeed = ""
+	local AdditionalData = ""
+	if string.match(Type, "Running([%d%.]+)") then
+		MinSpeed = "\n<b>Minimial WalkSpeed:</b> "..string.match(Type, "Running([%d%.]+)")
+	end
+	if string.match(Type, "Until([%d%.]+)") then
+		MaxSpeed = "\n<b>Maximal WalkSpeed:</b> "..string.match(Type, "Until([%d%.]+)")
+	end
+	if string.match(Type, "OnJump") then
+		if AdditionalData == "" then
+			AdditionalData = "\n<b>Other types:</b> OnJump"
+		else
+			AdditionalData = AdditionalData..", OnJump"
+		end
+	end
+	AddHoverText(TypeText, "<b>Movement type:</b> "..Category..Priority..MinSpeed..MaxSpeed.."\n<b>Looped:</b> "..tostring(Looped)..AdditionalData)
+
+	FadeTimeText.Text = FadeTime
+	AddHoverText(FadeTimeText, "<b>Fade/Transition Time:</b> "..FadeTime)
+
+	SpeedText.Text = Speed
+	AddHoverText(SpeedText, "<b>AnimSpeed:</b> "..Speed)
+
+	for i, Item in ipairs(BundleData) do
+		if Item[1] == Name then
+			Position = tonumber(i)
+			PositionBox.Text = i
+			ResultFrame.LayoutOrder = i
+		end
+	end
+	AddHoverText(PositionBox, "Position in the bundle")
+	PositionBox.FocusLost:Connect(function()
+		local NewPos = tonumber(PositionBox.Text)
+		if NewPos > #BundleData then
+			PositionBox.Text = tostring(Position) 
+			warn("You can't set position higher than the total number of animations!") return
+		end
+		for i, Item in ipairs(BundleData) do
+			if Item[1] == Name then
+				local MovedItem = table.remove(BundleData, Position)
+				table.insert(BundleData, NewPos, MovedItem)
+				Position = NewPos
+				ResultFrame.LayoutOrder = i
+				BundlePosEvent:Fire()
+			end
+		end
+	end)
+	BundlePosEvent.Event:Connect(function()
+		for i, Item in ipairs(BundleData) do
+			if Item[1] == Name then
+				Position = tonumber(i)
+				PositionBox.Text = i
+				ResultFrame.LayoutOrder = i
+			end
+		end
+	end)
+
+	AddHoverText(DeleteButton, "Delete")
+	DeleteButton.MouseButton1Click:Connect(function()
+		ResultFrame:Destroy()
+		for i, Item in ipairs(BundleData) do
+			if Item[1] == Name then
+				table.remove(BundleData, i)
+				BundlePosEvent:Fire()
+			end
+		end
+	end)
+	BundleClearButton.MouseButton1Click:Connect(function()
+		ResultFrame:Destroy()
+	end)
+end
+
+function DraggingFunction(Trigger, Frame) --System originally made by Real_IceyDev (@lceyDex) and modernized by me
+	local DragToggle = nil
+	local DragStart = nil
+	local StartPos = nil
+	
+	Trigger.DragStyle = Enum.UIDragDetectorDragStyle.Scriptable
+	Trigger.ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset
+
+	local function updateInput(Input)
+		local Delta = Input - DragStart
+		local position = UDim2.new(StartPos.X.Scale, StartPos.X.Offset + Delta.X, StartPos.Y.Scale, StartPos.Y.Offset + Delta.Y)
+		game:GetService('TweenService'):Create(Frame, TweenInfo.new(DragDelay), {Position = position}):Play()
+	end
+	Trigger.DragStart:Connect(function(input)
+		IsDragging = true
+		DragToggle = true
+		DragStart = input
+		StartPos = Frame.Position
+	end)
+	Trigger.DragEnd:Connect(function()
+		IsDragging = false
+		DragToggle = false
+	end)
+	Trigger.DragContinue:Connect(function(input)
+		if DragToggle then
+			updateInput(input)
+		end
+	end)
+end
+
+function AddCheckMark(Parent, Selected)
+	local CheckMark = Instance.new("ImageLabel")
+	CheckMark.Name = "CheckImage"
+	CheckMark.AnchorPoint = Vector2.new(0, 0.5)
+	CheckMark.Size = UDim2.new(0, 15, 0, 15)
+	CheckMark.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	CheckMark.Position = UDim2.new(0, 0, 0.5, 0)
+	CheckMark.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	CheckMark.ImageColor3 = Color3.fromRGB(0, 0, 0)
+	CheckMark.Parent = Parent
+	if Selected then
+		CheckMark.Image = "rbxassetid://130396712201457"
+	else
+		CheckMark.Image = ""
+	end
+	return CheckMark
+end
+
 
 AnimIdDetector.Name = "AnimIdDetector"
 AnimIdDetector.DisplayOrder = 100
+AnimIdDetector.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+AnimIdDetector.IgnoreGuiInset = true
 AnimIdDetector.ResetOnSpawn = false
-if game:GetService("RunService"):IsStudio() then --Made this as i test script mostly in Studio
+if IsInStudio then --Made this as i test script mostly in Studio
 	AnimIdDetector.Parent = game.Players.LocalPlayer.PlayerGui
 else
 	AnimIdDetector.Parent = game.CoreGui
@@ -750,10 +1415,11 @@ SideFrame.Active = true
 SideFrame.BackgroundColor3 = BgColor
 SideFrame.Size = UDim2.new(0, 225, 0, 32)
 SideFrame.Visible = false
-SideFrame.Position = UDim2.new(0, 10, 0, 10)
+SideFrame.Position = UDim2.new(0, 10, 0, 70)
 
 local UIDragDetectorSideFrame = Instance.new("UIDragDetector")
 UIDragDetectorSideFrame.Parent = SideFrame
+DraggingFunction(UIDragDetectorSideFrame, SideFrame)
 
 SideFrameTitle.Name = "SideFrameTitle"
 SideFrameTitle.Parent = SideFrame
@@ -793,16 +1459,14 @@ OpenGUI.ImageColor3 = UiButColor
 AddHoverText(OpenGUI, "Open/Close GUI")
 
 
+--MainFrame
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 434, 0, 275)
 MainFrame.BackgroundTransparency = 1
-MainFrame.Position = UDim2.new(0, 10, 0, 10)
+MainFrame.Position = UDim2.new(0, 10, 0, 70)
 MainFrame.Active = true
 MainFrame.BackgroundColor3 = Color3.fromRGB(137, 165, 255)
 MainFrame.Parent = AnimIdDetector
-
-local UIDragDetector = Instance.new("UIDragDetector")
-UIDragDetector.Parent = MainFrame
 
 ResultsListFrame.Name = "ResultsListFrame"
 ResultsListFrame.Size = UDim2.new(1, 0, 0, 205)
@@ -813,11 +1477,8 @@ ResultsListFrame.CanvasSize = UDim2.new(0, 0, 0.5, 0)
 ResultsListFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 0, 0)
 ResultsListFrame.ScrollBarThickness = 10
 ResultsListFrame.Parent = MainFrame
-
-local UIListLayout = Instance.new("UIListLayout")
-UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout.Padding = UDim.new(0, 5)
-UIListLayout.Parent = ResultsListFrame
+AddUiPadding(ResultsListFrame,5,16,5,5)
+AddUIListLayout(ResultsListFrame, {Padding = 5, SortOrder = "LayoutOrder"})
 
 AnimObjResultsListFrame.Name = "AnimObjResultsListFrame"
 AnimObjResultsListFrame.Size = UDim2.new(1, 0, 0, 205)
@@ -829,11 +1490,28 @@ AnimObjResultsListFrame.CanvasSize = UDim2.new(0, 0, 0.5, 0)
 AnimObjResultsListFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 0, 0)
 AnimObjResultsListFrame.ScrollBarThickness = 10
 AnimObjResultsListFrame.Parent = MainFrame
+AddUiPadding(AnimObjResultsListFrame,5,16,5,5)
+AddUIListLayout(AnimObjResultsListFrame, {Padding = 5, SortOrder = "LayoutOrder"})
 
-local UIListLayout = Instance.new("UIListLayout")
-UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout.Padding = UDim.new(0, 5)
-UIListLayout.Parent = AnimObjResultsListFrame
+AnimsCount.Parent = MainFrame
+AnimsCount.Name = "AnimsCount"
+AnimsCount.AnchorPoint = Vector2.new(0.5, 1)
+AnimsCount.Size = UDim2.new(0, 35, 0, 17)
+AnimsCount.BackgroundTransparency = 0.6
+AnimsCount.Position = UDim2.new(0.5, 0, 1, -35)
+AnimsCount.BorderSizePixel = 0
+AnimsCount.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+AnimsCount.TextStrokeTransparency = 0
+AnimsCount.TextSize = 14
+AnimsCount.TextColor3 = Color3.fromRGB(255, 255, 255)
+AnimsCount.Text = "0"
+AnimsCount.Font = Enum.Font.SourceSansBold
+AddUiPadding(AnimsCount,0,0,0,2)
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 5)
+UICorner.BottomRightRadius = UDim.new(0, 0)
+UICorner.BottomLeftRadius = UDim.new(0, 0)
+UICorner.Parent = AnimsCount
 
 GuiTopFrame.Name = "GuiTopFrame"
 GuiTopFrame.Size = UDim2.new(1, 0, 0, 32)
@@ -841,7 +1519,10 @@ GuiTopFrame.BorderColor3 = Color3.fromRGB(62, 62, 62)
 GuiTopFrame.BackgroundColor3 = Color3.fromRGB(137, 165, 255)
 GuiTopFrame.Parent = MainFrame
 
-local TipLabel = Instance.new("TextLabel")
+local MFUIDragDetector = Instance.new("UIDragDetector")
+MFUIDragDetector.Parent = GuiTopFrame
+DraggingFunction(MFUIDragDetector, MainFrame)
+
 TipLabel.Parent = GuiTopFrame
 TipLabel.AnchorPoint = Vector2.new(0.5, 0)
 TipLabel.Size = UDim2.new(0, 400, 0, 42)
@@ -857,7 +1538,7 @@ TipLabel.TextScaled = true
 
 task.spawn(function()
 	while true do
-		if ResultsListFrame:FindFirstChildOfClass("Frame")  or AnimObjResultsListFrame:FindFirstChildOfClass("Frame") then
+		if ResultsListFrame:FindFirstChildOfClass("Frame") or AnimObjResultsListFrame:FindFirstChildOfClass("Frame") then
 			TipLabel:Destroy()
 		end
 		task.wait()
@@ -877,7 +1558,6 @@ DestroyGUI.Font = Enum.Font.FredokaOne
 DestroyGUI.Parent = GuiTopFrame
 AddHoverText(DestroyGUI, "Delete GUI")
 
-local CloseGUI = Instance.new("ImageButton")
 CloseGUI.Name = "CloseGUI"
 CloseGUI.Parent = GuiTopFrame
 CloseGUI.AnchorPoint = Vector2.new(0, 0.5)
@@ -889,7 +1569,6 @@ CloseGUI.Image = "rbxassetid://105612912027138"
 CloseGUI.ImageColor3 = UiButColor
 AddHoverText(CloseGUI, "Open/Close GUI")
 
-local AnimTypeButton = Instance.new("ImageButton")
 AnimTypeButton.Name = "AnimTypeButton"
 AnimTypeButton.Parent = GuiTopFrame
 AnimTypeButton.AnchorPoint = Vector2.new(0, 0.5)
@@ -899,9 +1578,8 @@ AnimTypeButton.BackgroundTransparency = 0
 AnimTypeButton.Position = UDim2.new(0, 32, 0.5, 0)
 AnimTypeButton.Size = UDim2.new(0, 32, 0, 32)
 AnimTypeButton.Image = "rbxassetid://88751076321975"
-AddHoverText(AnimTypeButton, "Change Animation extraction type (Humanoid/Animation Object")
+AddHoverText(AnimTypeButton, "Change Animation detection type (Humanoid/Animation Object)")
 
-local SaveToEmoterButton = Instance.new("ImageButton")
 SaveToEmoterButton.Parent = GuiTopFrame
 SaveToEmoterButton.Name = "SaveToEmoterButton"
 SaveToEmoterButton.AnchorPoint = Vector2.new(0, 0.5)
@@ -917,35 +1595,26 @@ Title.Size = UDim2.new(0, 119, 0, 31)
 Title.BackgroundTransparency = 1
 Title.Position = UDim2.new(0.5, 0, 0.5, 0)
 Title.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextStrokeColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
 Title.TextStrokeTransparency = 0
 Title.TextSize = 24
-Title.TextColor3 = Color3.fromRGB(42, 42, 42)
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.Text = "Anim ID Detector"
 Title.Font = Enum.Font.SourceSansBold
 Title.Parent = GuiTopFrame
 
-local DetectDefaultAnimsButton = Instance.new("ImageButton")
-DetectDefaultAnimsButton.Parent = GuiTopFrame
-DetectDefaultAnimsButton.Name = "DetectDefaultAnimsButton"
-DetectDefaultAnimsButton.AnchorPoint = Vector2.new(1, 0.5)
-DetectDefaultAnimsButton.Size = UDim2.new(0, 32, 0, 32)
-DetectDefaultAnimsButton.Position = UDim2.new(1, -32, 0.5, 0)
-DetectDefaultAnimsButton.BackgroundColor3 = Color3.fromRGB(137, 165, 255)
-DetectDefaultAnimsButton.Image = "rbxassetid://116957047917442"
-AddHoverText(DetectDefaultAnimsButton, "Detect Default animations (For anim Objects)")
+SettingsButton.Parent = GuiTopFrame
+SettingsButton.Name = "LaunchEmoterButton"
+SettingsButton.AnchorPoint = Vector2.new(1, 0.5)
+SettingsButton.Size = UDim2.new(0, 32, 0, 32)
+SettingsButton.Position = UDim2.new(1, -32, 0.5, 0)
+SettingsButton.BackgroundColor3 = Color3.fromRGB(137, 165, 255)
+SettingsButton.Image = "rbxassetid://129555881355020"
+SettingsButton.ImageColor3 = Color3.fromRGB(0, 0, 0)
+AddHoverText(SettingsButton, "Settings")
 
-local LaunchEmoterButton = Instance.new("ImageButton")
-LaunchEmoterButton.Parent = GuiTopFrame
-LaunchEmoterButton.Name = "LaunchEmoterButton"
-LaunchEmoterButton.AnchorPoint = Vector2.new(1, 0.5)
-LaunchEmoterButton.Size = UDim2.new(0, 32, 0, 32)
-LaunchEmoterButton.Position = UDim2.new(1, -64, 0.5, 0)
-LaunchEmoterButton.BackgroundColor3 = Color3.fromRGB(137, 165, 255)
-LaunchEmoterButton.Image = "rbxassetid://87633233506740"
-AddHoverText(LaunchEmoterButton, "Launch Emoter (Emotes GUI by me)")
 
---GuiBootomFrame Parts
+--GuiBottomFrame Parts
 GuiBottomFrame.Name = "GuiBottomFrame"
 GuiBottomFrame.AnchorPoint = Vector2.new(0, 1)
 GuiBottomFrame.Size = UDim2.new(1, 0, 0, 35)
@@ -953,34 +1622,16 @@ GuiBottomFrame.Position = UDim2.new(0, 0, 1, 1)
 GuiBottomFrame.Active = true
 GuiBottomFrame.BackgroundColor3 = Color3.fromRGB(137, 165, 255)
 GuiBottomFrame.Parent = MainFrame
-
-CharStartButton.Name = "CharStartButton"
-CharStartButton.AnchorPoint = Vector2.new(1, 0.5)
-CharStartButton.Size = UDim2.new(0, 51, 0, 35)
-CharStartButton.LayoutOrder = 1
-CharStartButton.Position = UDim2.new(1, 0, 0.5, 0)
-CharStartButton.BackgroundColor3 = Color3.fromRGB(37, 255, 26)
-CharStartButton.ScaleType = Enum.ScaleType.Fit
-CharStartButton.Image = "rbxassetid://8215093320"
-CharStartButton.Parent = GuiBottomFrame
-AddHoverText(CharStartButton, "Start/Stop detecting animations")
-
-local UICorner3 = Instance.new("UICorner")
-UICorner3.TopLeftRadius = UDim.new(0, 0)
-UICorner3.CornerRadius = UDim.new(0, 0)
-UICorner3.TopRightRadius = UDim.new(0, 0)
-UICorner3.BottomRightRadius = UDim.new(0, 5)
-UICorner3.BottomLeftRadius = UDim.new(0, 0)
-UICorner3.Parent = CharStartButton
+AddUiPadding(GuiBottomFrame,3)
+AddUIListLayout(GuiBottomFrame, {Padding = 5, SortOrder = "LayoutOrder", FillDirection = "Horizontal", HorizontalAlignment = "Center", VerticalAlignment = "Center", HorizontalFlex = "Fill"})
 
 ModelValue.Name = "ModelValue"
 ModelValue.AnchorPoint = Vector2.new(0.5, 0)
-ModelValue.Size = UDim2.new(0, 351, 0, 29)
-ModelValue.Position = UDim2.new(0.4280488, 0, 0.0857143, 0)
+ModelValue.Size = UDim2.new(0, 315, 0, 29)
 ModelValue.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 ModelValue.TextWrapped = true
 ModelValue.TextColor3 = Color3.fromRGB(0, 0, 0)
-ModelValue.PlaceholderText = "Your Char is Default"
+ModelValue.PlaceholderText = "Your Character is Default"
 ModelValue.Text = ""
 ModelValue.CursorPosition = -1
 ModelValue.Font = Enum.Font.SourceSans
@@ -988,32 +1639,70 @@ ModelValue.TextXAlignment = Enum.TextXAlignment.Left
 ModelValue.ClearTextOnFocus = false
 ModelValue.TextScaled = true
 ModelValue.Parent = GuiBottomFrame
+AddUiPadding(ModelValue,2,2)
 AddHoverText(ModelValue, "Enter a name or a path to character")
 
-ObjectStartButton.Name = "ObjectStartButton"
-ObjectStartButton.AnchorPoint = Vector2.new(1, 0.5)
-ObjectStartButton.Size = UDim2.new(0, 51, 0, 35)
-ObjectStartButton.LayoutOrder = 1
-ObjectStartButton.Position = UDim2.new(1, 0, 0.5, 0)
-ObjectStartButton.BackgroundColor3 = Color3.fromRGB(37, 255, 26)
-ObjectStartButton.ScaleType = Enum.ScaleType.Fit
-ObjectStartButton.Image = "rbxassetid://8215093320"
-ObjectStartButton.Visible = false
-ObjectStartButton.Parent = GuiBottomFrame
-AddHoverText(ObjectStartButton, "Start/Stop detecting animations")
+ErrorMark.Visible = false
+ErrorMark.Name = "ErrorMark"
+ErrorMark.AnchorPoint = Vector2.new(1, 0)
+ErrorMark.Size = UDim2.new(0, 15, 1, 0)
+ErrorMark.BackgroundTransparency = 1
+ErrorMark.Position = UDim2.new(1, 0, 0, 0)
+ErrorMark.TextSize = 14
+ErrorMark.TextColor3 = Color3.fromRGB(255, 0, 0)
+ErrorMark.Text = "!"
+ErrorMark.Font = Enum.Font.SourceSans
+ErrorMark.TextScaled = true
+ErrorMark.Parent = ModelValue
+AddHoverText(ErrorMark, "No character found with this Name/Path.\nIf you're searching by path, make sure you wrote it correct (Example: game.Workspace.CharacterName)")
 
-local UICorner3 = Instance.new("UICorner")
-UICorner3.TopLeftRadius = UDim.new(0, 0)
+PlayerValue.Visible = false
+PlayerValue.Name = "PlayerValue"
+PlayerValue.Size = UDim2.new(0, 315, 0, 29)
+PlayerValue.BorderSizePixel = 0
+PlayerValue.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+PlayerValue.TextColor3 = Color3.fromRGB(0, 0, 0)
+PlayerValue.Font = Enum.Font.SourceSans
+PlayerValue.TextXAlignment = Enum.TextXAlignment.Left
+PlayerValue.TextScaled = true
+PlayerValue.Parent = GuiBottomFrame
+AddDropdownMenu(PlayerValue, game.Players)
+PlayerValue.Text = "None"
+PlayerValue.OutText.Visible = false
+AddUiPadding(PlayerValue,2,2)
+AddHoverText(PlayerValue, "Choose player from the list")
+
+ChangeSearchTypeButton.Name = "ChangeTypeButton"
+ChangeSearchTypeButton.AnchorPoint = Vector2.new(1, 0.5)
+ChangeSearchTypeButton.Size = UDim2.new(0, 0, 0, 29)
+ChangeSearchTypeButton.LayoutOrder = 1
+ChangeSearchTypeButton.Position = UDim2.new(1, 0, 0.5, 0)
+ChangeSearchTypeButton.BackgroundColor3 = Color3.fromRGB(223, 223, 223)
+ChangeSearchTypeButton.ImageRectSize = Vector2.new(72, 72)
+ChangeSearchTypeButton.ScaleType = Enum.ScaleType.Fit
+ChangeSearchTypeButton.ImageRectOffset = Vector2.new(293, 292)
+ChangeSearchTypeButton.ImageColor3 = Color3.fromRGB(0, 0, 0)
+ChangeSearchTypeButton.Image = "rbxasset://textures/ui/ImageSet/LuaApp/img_set_2x_3.png"
+ChangeSearchTypeButton.Parent = GuiBottomFrame
+AddHoverText(ChangeSearchTypeButton, "Change search type (Character/Player)")
+
+CharStartButton.Name = "CharStartButton"
+CharStartButton.AnchorPoint = Vector2.new(1, 0.5)
+CharStartButton.Size = UDim2.new(0, 30, 0, 35)
+CharStartButton.LayoutOrder = 2
+CharStartButton.Position = UDim2.new(1, 0, 0.5, 0)
+CharStartButton.BackgroundColor3 = Color3.fromRGB(37, 255, 26)
+CharStartButton.ScaleType = Enum.ScaleType.Fit
+CharStartButton.Image = "rbxassetid://8215093320"
+CharStartButton.Parent = GuiBottomFrame
+AddHoverText(CharStartButton, "Start/Stop detecting animations")
+local UICorner3 = Instance.new("UICorner", CharStartButton)
 UICorner3.CornerRadius = UDim.new(0, 0)
-UICorner3.TopRightRadius = UDim.new(0, 0)
 UICorner3.BottomRightRadius = UDim.new(0, 5)
-UICorner3.BottomLeftRadius = UDim.new(0, 0)
-UICorner3.Parent = ObjectStartButton
 
 ObjectModelValue.Name = "ObjectModelValue"
 ObjectModelValue.AnchorPoint = Vector2.new(0.5, 0)
 ObjectModelValue.Size = UDim2.new(0, 351, 0, 29)
-ObjectModelValue.Position = UDim2.new(0.4280488, 0, 0.0857143, 0)
 ObjectModelValue.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 ObjectModelValue.TextWrapped = true
 ObjectModelValue.TextColor3 = Color3.fromRGB(0, 0, 0)
@@ -1026,18 +1715,47 @@ ObjectModelValue.ClearTextOnFocus = false
 ObjectModelValue.TextScaled = true
 ObjectModelValue.Visible = false
 ObjectModelValue.Parent = GuiBottomFrame
-AddHoverText(ObjectModelValue, "Enter path to find anim objects in")
+AddHoverText(ObjectModelValue, "Enter the path to Object/Folder that contains animation objects")
 
-local UIListLayout1 = Instance.new("UIListLayout")
-UIListLayout1.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout1.HorizontalAlignment = Enum.HorizontalAlignment.Center
-UIListLayout1.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout1.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout1.HorizontalFlex = Enum.UIFlexAlignment.Fill
-UIListLayout1.Padding = UDim.new(0, 5)
-UIListLayout1.Parent = GuiBottomFrame
+ObjectErrorMark.Visible = false
+ObjectErrorMark.Name = "ErrorMark"
+ObjectErrorMark.AnchorPoint = Vector2.new(1, 0)
+ObjectErrorMark.Size = UDim2.new(0, 15, 1, 0)
+ObjectErrorMark.BackgroundTransparency = 1
+ObjectErrorMark.Position = UDim2.new(1, 0, 0, 0)
+ObjectErrorMark.TextSize = 14
+ObjectErrorMark.TextColor3 = Color3.fromRGB(255, 0, 0)
+ObjectErrorMark.Text = "!"
+ObjectErrorMark.Font = Enum.Font.SourceSans
+ObjectErrorMark.TextScaled = true
+ObjectErrorMark.Parent = ObjectModelValue
+AddHoverText(ObjectErrorMark, "No object/folder found with this path. Make sure you wrote it correct (Example: game.ReplicationStorage.AnimsObjectName)")
 
-local ExportButton = Instance.new("ImageButton")
+ObjectStartButton.Name = "ObjectStartButton"
+ObjectStartButton.AnchorPoint = Vector2.new(1, 0.5)
+ObjectStartButton.Size = UDim2.new(0, 35, 0, 35)
+ObjectStartButton.LayoutOrder = 1
+ObjectStartButton.Position = UDim2.new(1, 0, 0.5, 0)
+ObjectStartButton.BackgroundColor3 = Color3.fromRGB(37, 255, 26)
+ObjectStartButton.ScaleType = Enum.ScaleType.Fit
+ObjectStartButton.Image = "rbxassetid://8215093320"
+ObjectStartButton.Visible = false
+ObjectStartButton.Parent = GuiBottomFrame
+AddHoverText(ObjectStartButton, "Start/Stop detecting animations")
+local UICorner3 = Instance.new("UICorner", ObjectStartButton)
+UICorner3.CornerRadius = UDim.new(0, 0)
+UICorner3.BottomRightRadius = UDim.new(0, 5)
+
+ResultsClearButton.Name = "ResultsClearButton"
+ResultsClearButton.Size = UDim2.new(0, 20, 0, 20)
+ResultsClearButton.Position = UDim2.new(1, 2, 0, 34)
+ResultsClearButton.BackgroundColor3 = Color3.fromRGB(241, 60, 0)
+ResultsClearButton.ScaleType = Enum.ScaleType.Fit
+ResultsClearButton.ImageColor3 = Color3.fromRGB(0, 0, 0)
+ResultsClearButton.Image = "rbxassetid://14002617467"
+ResultsClearButton.Parent = MainFrame
+AddHoverText(ResultsClearButton, "Clear all results")
+
 ExportButton.Parent = MainFrame
 ExportButton.Name = "ExportButton"
 ExportButton.ZIndex = 0
@@ -1048,41 +1766,236 @@ ExportButton.BackgroundColor3 = Color3.fromRGB(37, 255, 26)
 ExportButton.ScaleType = Enum.ScaleType.Fit
 ExportButton.ImageColor3 = Color3.fromRGB(0, 0, 0)
 ExportButton.Image = "rbxassetid://83856799245957"
-AddHoverText(ExportButton, "EXPORT to file")
-
+AddHoverText(ExportButton, "Export chosen animations to .rbxm file on your device")
 local UICorner = Instance.new("UICorner")
-UICorner.TopLeftRadius = UDim.new(0, 0)
 UICorner.CornerRadius = UDim.new(0, 0)
 UICorner.TopRightRadius = UDim.new(0, 5)
 UICorner.BottomRightRadius = UDim.new(0, 5)
-UICorner.BottomLeftRadius = UDim.new(0, 0)
 UICorner.Parent = ExportButton
 
 
+--SettingsFrame
+SettingsFrame.Parent = AnimIdDetector
+SettingsFrame.Name = "SettingsFrame"
+SettingsFrame.AnchorPoint = Vector2.new(0.5, 0)
+SettingsFrame.Size = UDim2.new(0, 185, 0, 275)
+SettingsFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+SettingsFrame.Position = MainFrame.Position + UDim2.new(0, 570, 0, 0)
+SettingsFrame.BorderSizePixel = 0
+SettingsFrame.BackgroundColor3 = ScrollBgColor
+SettingsFrame.Visible = false
+
+local UIShadow = Instance.new("UIShadow")
+UIShadow.BlurRadius = UDim.new(0, 20)
+UIShadow.Transparency = 0.5
+UIShadow.Parent = SettingsFrame
+
+local UIDragDetectorSettings = Instance.new("UIDragDetector")
+UIDragDetectorSettings.Parent = SettingsFrame
+DraggingFunction(UIDragDetectorSettings, SettingsFrame)
+
+GuiName.Name = "Name"
+GuiName.AnchorPoint = Vector2.new(0.5, 0)
+GuiName.Size = UDim2.new(0, 0, 0, 25)
+GuiName.BackgroundTransparency = 1
+GuiName.Position = UDim2.new(0.5, 0, 0, 5)
+GuiName.TextSize = 25
+GuiName.Text = "AnimIdDetector"
+GuiName.Font = Enum.Font.Highway
+GuiName.TextColor3 = UiButColor
+GuiName.Parent = SettingsFrame
+
+AutorText.Name = "AutorText"
+AutorText.AnchorPoint = Vector2.new(0.5, 0)
+AutorText.Size = UDim2.new(0, 0, -0.025, 25)
+AutorText.LayoutOrder = 1
+AutorText.BackgroundTransparency = 1
+AutorText.Position = UDim2.new(0.5, 0, 0, 27)
+AutorText.TextSize = 17
+AutorText.Text = "by Fixel"
+AutorText.Font = Enum.Font.SourceSans
+AutorText.TextColor3 = UiButColor
+AutorText.Parent = SettingsFrame
+
+VersionText.Parent = SettingsFrame
+VersionText.Name = "VersionText"
+VersionText.AnchorPoint = Vector2.new(1, 0)
+VersionText.Size = UDim2.new(0.2124352, 0, -0.025, 25)
+VersionText.LayoutOrder = 1
+VersionText.BackgroundTransparency = 1
+VersionText.Position = UDim2.new(1, -2, 0, 0)
+VersionText.TextSize = 14
+VersionText.Text = "V"..ScriptVersion
+VersionText.TextColor3 = Color3.fromRGB(147, 147, 147)
+VersionText.TextWrapped = true
+VersionText.Font = Enum.Font.SourceSans
+VersionText.TextXAlignment = Enum.TextXAlignment.Right
+VersionText.TextYAlignment = Enum.TextYAlignment.Top
+
+SettingsStuff.Name = "SettingsStuff"
+SettingsStuff.Size = UDim2.new(1, 0, 0.648, 0)
+SettingsStuff.BackgroundTransparency = 1
+SettingsStuff.Position = UDim2.new(0, 0, 0.18, 0)
+SettingsStuff.ScrollBarImageColor3 = UiButColor
+SettingsStuff.CanvasSize = UDim2.new(0, 0, 0.5, 10)
+SettingsStuff.AutomaticCanvasSize = Enum.AutomaticSize.Y
+SettingsStuff.ScrollBarThickness = 3
+SettingsStuff.Parent = SettingsFrame
+AddUiPadding(SettingsStuff,5,8,3,5)
+AddUIListLayout(SettingsStuff, {HorizontalAlignment = "Center", SortOrder = "LayoutOrder"})
+
+local DetectDefaultAnimsOption = AddSetting(DetectDefaultAnims, "DetectDefaultAnimsOption", "Detect Default Anims", 1)
+AddHoverText(DetectDefaultAnimsOption, "(Objects detection) If enabled, script will detect animations located in default AnimationHandler script")
+
+DragDelayOption.Parent = SettingsStuff
+DragDelayOption.LayoutOrder = 3
+DragDelayOption.Name = "DragDelayOption"
+DragDelayOption.Size = UDim2.new(1, 0, 0, 25)
+DragDelayOption.BackgroundTransparency = 1
+AddUIListLayout(DragDelayOption, {Padding = 5, FillDirection = "Horizontal", VerticalAlignment = "Center", SortOrder = "LayoutOrder"})
+AddHoverText(DragDelayOption, "Number of drag smoothness. Еhe higher the number the smoother and slower GUI element will move. If at 0, it will move without smooth")
+
+DragOptionText.Name = "DragOptionText"
+DragOptionText.Size = UDim2.new(0, 130, 0, 25)
+DragOptionText.BackgroundTransparency = 1
+DragOptionText.TextSize = 14
+DragOptionText.TextColor3 = UiButColor
+DragOptionText.Text = "Drag Smoothness"
+DragOptionText.Font = Enum.Font.SourceSans
+DragOptionText.TextXAlignment = Enum.TextXAlignment.Left
+DragOptionText.Parent = DragDelayOption
+AddUiPadding(DragOptionText,0,0,0,2)
+
+DelayNumBox.Size = UDim2.new(0, 35, 0, 20)
+DelayNumBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+DelayNumBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+DelayNumBox.TextSize = 14
+DelayNumBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+DelayNumBox.ClearTextOnFocus = false
+DelayNumBox.Text = DragDelay
+DelayNumBox.PlaceholderText = "0"
+DelayNumBox.CursorPosition = -1
+DelayNumBox.Font = Enum.Font.SourceSans
+DelayNumBox.Parent = DragDelayOption
+
+MoreButtonsFrame.Parent = SettingsFrame
+MoreButtonsFrame.Name = "MoreButtonsFrame"
+MoreButtonsFrame.Interactable = true
+MoreButtonsFrame.AnchorPoint = Vector2.new(0, 1)
+MoreButtonsFrame.Size = UDim2.new(1, 0, 0, 50)
+MoreButtonsFrame.BackgroundTransparency = 1
+MoreButtonsFrame.Position = UDim2.new(0, 0, 1, 0)
+AddUIListLayout(MoreButtonsFrame, {FillDirection = "Horizontal", HorizontalAlignment = "Center", VerticalAlignment = "Center", SortOrder = "LayoutOrder", Padding = 22})
+
+SaveSettingsButton.Name = "SaveSettingsButton"
+SaveSettingsButton.Size = UDim2.new(0, 35, 0, 35)
+SaveSettingsButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+SaveSettingsButton.BorderSizePixel = 0
+SaveSettingsButton.BackgroundColor3 = ButtonCol
+SaveSettingsButton.Image = "rbxassetid://11768914234"
+SaveSettingsButton.ImageColor3 = UiButColor
+SaveSettingsButton.Parent = MoreButtonsFrame
+AddHoverText(SaveSettingsButton, "Doesn't work for now")
+
+LaunchEmoterButton.Name = "LaunchIdDetectorButton"
+LaunchEmoterButton.Size = UDim2.new(0, 35, 0, 35)
+LaunchEmoterButton.BackgroundColor3 = ButtonCol
+LaunchEmoterButton.Image = "rbxassetid://87633233506740"
+LaunchEmoterButton.Parent = MoreButtonsFrame
+AddHoverText(LaunchEmoterButton, "Launch Emoter (Emotes GUI by me)")
+
+GithubLinkButton.Name = "GithubLinkButton"
+GithubLinkButton.Size = UDim2.new(0, 35, 0, 35)
+GithubLinkButton.BackgroundColor3 = ButtonCol
+GithubLinkButton.Image = "rbxassetid://133448000957069"
+GithubLinkButton.ImageColor3 = UiButColor
+GithubLinkButton.Parent = MoreButtonsFrame
+AddHoverText(GithubLinkButton, "Get the Github for Tutorials and more Info! (Copy Link)")
+
+
 --SaveToEmoterFrame
-local SaveToEmoterFrame = Instance.new("Frame")
 SaveToEmoterFrame.Visible = false
-SaveToEmoterFrame.Parent = MainFrame
+SaveToEmoterFrame.Parent = AnimIdDetector
 SaveToEmoterFrame.Name = "SaveToEmoterFrame"
-SaveToEmoterFrame.ZIndex = -1
-SaveToEmoterFrame.AnchorPoint = Vector2.new(0.5, 0)
-SaveToEmoterFrame.Size = UDim2.new(1, 0, 0, 106)
-SaveToEmoterFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
-SaveToEmoterFrame.Position = UDim2.new(0.4965438, 0, 1, 7)
+SaveToEmoterFrame.ZIndex = 5
+SaveToEmoterFrame.AnchorPoint = Vector2.new(0, 0)
+SaveToEmoterFrame.Size = UDim2.new(0, 434, 0, 133)
+SaveToEmoterFrame.Position = MainFrame.Position + UDim2.new(0,0,0,MainFrame.Size.Y.Offset + 7)
 SaveToEmoterFrame.BorderSizePixel = 0
-SaveToEmoterFrame.BackgroundColor3 = Color3.fromRGB(240, 255, 255)
+SaveToEmoterFrame.BackgroundTransparency = 1
 
-local UIStroke = Instance.new("UIStroke")
-UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-UIStroke.Thickness = 2
-UIStroke.Parent = SaveToEmoterFrame
+STEFGuiTopFrame.Name = "STEFGuiTopFrame"
+STEFGuiTopFrame.Size = UDim2.new(1, 0, 0, 25)
+STEFGuiTopFrame.BorderColor3 = Color3.fromRGB(62, 62, 62)
+STEFGuiTopFrame.BackgroundColor3 = Color3.fromRGB(137, 165, 255)
+STEFGuiTopFrame.Parent = SaveToEmoterFrame
+local UICorner = Instance.new("UICorner", STEFGuiTopFrame)
+UICorner.CornerRadius = UDim.new(0, 5)
+UICorner.BottomRightRadius = UDim.new(0, 0)
+UICorner.BottomLeftRadius = UDim.new(0, 0)
 
-local TextsFrame = Instance.new("Frame")
+local STEFDragDetector = Instance.new("UIDragDetector", STEFGuiTopFrame)
+STEFDragDetector.Parent = STEFGuiTopFrame
+DraggingFunction(STEFDragDetector, SaveToEmoterFrame)
+
+STETitle.Name = "Title"
+STETitle.Size = UDim2.new(0, 120, 1, 0)
+STETitle.BackgroundTransparency = 1
+STETitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+STETitle.TextStrokeTransparency = 0
+STETitle.TextSize = 20
+STETitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+STETitle.Text = "SaveToEmoter"
+STETitle.Font = Enum.Font.SourceSansBold
+STETitle.Parent = STEFGuiTopFrame
+
+GeneralPageButton.Name = "GeneralPageButton"
+GeneralPageButton.AnchorPoint = Vector2.new(1, 0.5)
+GeneralPageButton.Size = UDim2.new(0, 70, 1, 0)
+GeneralPageButton.Position = UDim2.new(1, -70, 0.5, 0)
+GeneralPageButton.BorderSizePixel = 2
+GeneralPageButton.BackgroundColor3 = Color3.fromRGB(137, 165, 255)
+GeneralPageButton.TextSize = 20
+GeneralPageButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+GeneralPageButton.TextStrokeColor3 = Color3.fromRGB(255, 255, 255)
+GeneralPageButton.TextStrokeTransparency = 0
+GeneralPageButton.Text = "Default"
+GeneralPageButton.TextWrapped = true
+GeneralPageButton.Font = Enum.Font.SourceSansBold
+GeneralPageButton.Parent = STEFGuiTopFrame
+
+BundlePageButton.Name = "BundlePageButton"
+BundlePageButton.AnchorPoint = Vector2.new(1, 0.5)
+BundlePageButton.Size = UDim2.new(0, 70, 1, 0)
+BundlePageButton.Position = UDim2.new(1, 0, 0.5, 0)
+BundlePageButton.BackgroundColor3 = Color3.fromRGB(137, 165, 255)
+BundlePageButton.TextSize = 20
+BundlePageButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+BundlePageButton.TextStrokeColor3 = Color3.fromRGB(255, 255, 255)
+BundlePageButton.Text = "Bundle"
+BundlePageButton.TextWrapped = true
+BundlePageButton.Font = Enum.Font.SourceSansBold
+BundlePageButton.Parent = STEFGuiTopFrame
+local UICorner1 = Instance.new("UICorner")
+UICorner1.CornerRadius = UDim.new(0, 0)
+UICorner1.TopRightRadius = UDim.new(0, 5)
+UICorner1.Parent = BundlePageButton
+
+
+--GeneralFrame
+GeneralFrame.Parent = SaveToEmoterFrame
+GeneralFrame.Name = "GeneralFrame"
+GeneralFrame.Size = UDim2.new(1, 0, 1, -27)
+GeneralFrame.Position = UDim2.new(0, 0, 0, 27)
+GeneralFrame.BorderSizePixel = 0
+GeneralFrame.BackgroundColor3 = Color3.fromRGB(240, 255, 255)
+
 TextsFrame.Name = "TextsFrame"
 TextsFrame.ZIndex = -1
-TextsFrame.Size = UDim2.new(0.465, 0, 1, 0)
+TextsFrame.Size = UDim2.new(0, 201, 1, 0)
 TextsFrame.BackgroundTransparency = 1
-TextsFrame.Parent = SaveToEmoterFrame
+TextsFrame.Parent = GeneralFrame
+AddUiPadding(TextsFrame,3,3,3,3)
 
 ObjectNameBox.Name = "ObjectNameBox"
 ObjectNameBox.Size = UDim2.new(0, 195, 0, 30)
@@ -1091,13 +2004,13 @@ ObjectNameBox.Position = UDim2.new(-0.1481028, 0, -0.03, 0)
 ObjectNameBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 ObjectNameBox.TextSize = 14
 ObjectNameBox.TextColor3 = Color3.fromRGB(0, 0, 0)
-ObjectNameBox.Text = "Animation"
+ObjectNameBox.Text = "AnimName"
 ObjectNameBox.PlaceholderText = "Button name"
 ObjectNameBox.Font = Enum.Font.SourceSansBold
 ObjectNameBox.ClearTextOnFocus = false
 ObjectNameBox.TextScaled = true
 ObjectNameBox.Parent = TextsFrame
-AddHoverText(ObjectNameBox, "Name of Animation and its button")
+AddHoverText(ObjectNameBox, "Name of Animation and its button. This value is used in EmoteWheel and other things. HIGHLY recommended to avoid Spaces here. <b>Make sure</b> that name is not repeated with other emotes")
 
 TextNameBox.Name = "TextNameBox"
 TextNameBox.Size = UDim2.new(0, 195, 0, 30)
@@ -1107,14 +2020,14 @@ TextNameBox.Position = UDim2.new(0, 0, 0.3543689, 0)
 TextNameBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 TextNameBox.TextSize = 14
 TextNameBox.TextColor3 = Color3.fromRGB(0, 0, 0)
-TextNameBox.Text = "Animation"
+TextNameBox.Text = "AnimText"
 TextNameBox.PlaceholderText = "Button text"
 TextNameBox.CursorPosition = -1
 TextNameBox.Font = Enum.Font.SourceSansBold
 TextNameBox.ClearTextOnFocus = false
 TextNameBox.TextScaled = true
 TextNameBox.Parent = TextsFrame
-AddHoverText(TextNameBox, "Text on a Button of animation")
+AddHoverText(TextNameBox, "Text on a Animation Button")
 
 AnimIdBox.Name = "AnimIdBox"
 AnimIdBox.Size = UDim2.new(0, 195, 0, 30)
@@ -1130,34 +2043,23 @@ AnimIdBox.Font = Enum.Font.SourceSansBold
 AnimIdBox.ClearTextOnFocus = false
 AnimIdBox.TextScaled = true
 AnimIdBox.Parent = TextsFrame
+AddUIListLayout(TextsFrame, {FillDirection = "Horizontal", SortOrder = "LayoutOrder", Wraps = true, VerticalFlex = "SpaceBetween"})
 AddHoverText(AnimIdBox, "Animation Id")
 
-local UIListLayout = Instance.new("UIListLayout")
-UIListLayout.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout.Wraps = true
-UIListLayout.VerticalFlex = Enum.UIFlexAlignment.SpaceBetween
-UIListLayout.Parent = TextsFrame
+NumbersFrame.Name = "NumbersFrame"
+NumbersFrame.ZIndex = -1
+NumbersFrame.AnchorPoint = Vector2.new(1, 0)
+NumbersFrame.Size = UDim2.new(0, 176, 0, 36)
+NumbersFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+NumbersFrame.BackgroundTransparency = 1
+NumbersFrame.Position = UDim2.new(0, 382, 0, 0)
+NumbersFrame.BorderSizePixel = 0
+NumbersFrame.BackgroundColor3 = Color3.fromRGB(240, 255, 255)
+NumbersFrame.Parent = GeneralFrame
+AddUiPadding(NumbersFrame,0,2,3,3)
 
-local UIStroke1 = Instance.new("UIStroke")
-UIStroke1.Thickness = 2
-UIStroke1.Parent = TextsFrame
-
-local NumberssFrame = Instance.new("Frame")
-NumberssFrame.Name = "NumberssFrame"
-NumberssFrame.ZIndex = -1
-NumberssFrame.AnchorPoint = Vector2.new(1, 0)
-NumberssFrame.Size = UDim2.new(0.4047926, 0, 0.311, 0)
-NumberssFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
-NumberssFrame.BackgroundTransparency = 1
-NumberssFrame.Position = UDim2.new(0, 382, 0, 0)
-NumberssFrame.BorderSizePixel = 0
-NumberssFrame.BackgroundColor3 = Color3.fromRGB(240, 255, 255)
-NumberssFrame.Parent = SaveToEmoterFrame
-
-local LayoutBox = Instance.new("TextBox")
 LayoutBox.Name = "LayoutBox"
-LayoutBox.Size = UDim2.new(0, 29, 0, 32)
+LayoutBox.Size = UDim2.new(0, 29, 1, 0)
 LayoutBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
 LayoutBox.LayoutOrder = 3
 LayoutBox.Position = UDim2.new(0.5898618, 0, 0, 0)
@@ -1169,12 +2071,11 @@ LayoutBox.CursorPosition = -1
 LayoutBox.Font = Enum.Font.SourceSansBold
 LayoutBox.ClearTextOnFocus = false
 LayoutBox.TextScaled = true
-LayoutBox.Parent = NumberssFrame
+LayoutBox.Parent = NumbersFrame
 AddHoverText(LayoutBox, "Category number (1-Dances, 2-Actions, 3-Walk&Run, 4-Poses&Idles, 5-Weird, 6-Attack)")
 
-local FadeTimeBox = Instance.new("TextBox")
 FadeTimeBox.Name = "FadeTimeBox"
-FadeTimeBox.Size = UDim2.new(0, 57, 0, 32)
+FadeTimeBox.Size = UDim2.new(0, 57, 1, 0)
 FadeTimeBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
 FadeTimeBox.LayoutOrder = 5
 FadeTimeBox.Position = UDim2.new(0.1302317, 0, 0, 0)
@@ -1186,12 +2087,11 @@ FadeTimeBox.CursorPosition = -1
 FadeTimeBox.Font = Enum.Font.SourceSansBold
 FadeTimeBox.ClearTextOnFocus = false
 FadeTimeBox.TextScaled = true
-FadeTimeBox.Parent = NumberssFrame
+FadeTimeBox.Parent = NumbersFrame
 AddHoverText(FadeTimeBox, "Fade Time of animation")
 
-local AnimSpeedBox = Instance.new("TextBox")
 AnimSpeedBox.Name = "AnimSpeedBox"
-AnimSpeedBox.Size = UDim2.new(0, 87, 0, 32)
+AnimSpeedBox.Size = UDim2.new(0, 87, 1, 0)
 AnimSpeedBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
 AnimSpeedBox.LayoutOrder = 6
 AnimSpeedBox.Position = UDim2.new(0.3637507, 0, 0, 0)
@@ -1203,99 +2103,56 @@ AnimSpeedBox.CursorPosition = -1
 AnimSpeedBox.Font = Enum.Font.SourceSansBold
 AnimSpeedBox.ClearTextOnFocus = false
 AnimSpeedBox.TextScaled = true
-AnimSpeedBox.Parent = NumberssFrame
+AnimSpeedBox.Parent = NumbersFrame
+AddUIListLayout(NumbersFrame, {FillDirection = "Horizontal", SortOrder = "LayoutOrder", Wraps = true, VerticalFlex = "SpaceBetween"})
 AddHoverText(AnimSpeedBox, "Animation Speed")
 
-local UIListLayout9 = Instance.new("UIListLayout")
-UIListLayout9.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout9.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout9.Wraps = true
-UIListLayout9.VerticalFlex = Enum.UIFlexAlignment.SpaceBetween
-UIListLayout9.Parent = NumberssFrame
-
-local ChoosableFrame = Instance.new("Frame")
-ChoosableFrame.Parent = SaveToEmoterFrame
+ChoosableFrame.Parent = GeneralFrame
 ChoosableFrame.Name = "ChoosableFrame"
 ChoosableFrame.ZIndex = -1
 ChoosableFrame.AnchorPoint = Vector2.new(0, 1)
 ChoosableFrame.Size = UDim2.new(0, 179, 0, 93)
-ChoosableFrame.Position = UDim2.new(0, 203, 0, 133)
+ChoosableFrame.Position = UDim2.new(0, 203, 0, 131)
 ChoosableFrame.BackgroundColor3 = Color3.fromRGB(240, 255, 255)
+AddUiPadding(ChoosableFrame,0,0,0,3)
 
-local ScrollingFrameBox = Instance.new("Frame")
 ScrollingFrameBox.Name = "ScrollingFrameBox"
 ScrollingFrameBox.Size = UDim2.new(0, 53, 0, 63)
 ScrollingFrameBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
 ScrollingFrameBox.Position = UDim2.new(0, 3, 0, 3)
 ScrollingFrameBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 ScrollingFrameBox.Parent = ChoosableFrame
+AddUiPadding(ScrollingFrameBox,4)
+AddUIListLayout(ScrollingFrameBox, {VerticalAlignment = "Center", SortOrder = "LayoutOrder"})
 AddHoverText(ScrollingFrameBox, "Scrolling frame animation will be shown in (SPECific is recomended)")
 
-local R6Button = Instance.new("TextButton")
 R6Button.Name = "R6Button"
 R6Button.Size = UDim2.new(1, 0, 0, 20)
 R6Button.BackgroundTransparency = 1
 R6Button.TextTransparency = 1
 R6Button.Parent = ScrollingFrameBox
+AddCheckMark(R6Button)
+AddUIListLayout(R6Button, {Padding = 5, FillDirection = "Horizontal", SortOrder = "LayoutOrder", VerticalAlignment = "Center"})
 
-local CheckImage = Instance.new("ImageLabel")
-CheckImage.Name = "CheckImage"
-CheckImage.AnchorPoint = Vector2.new(0, 0.5)
-CheckImage.Size = UDim2.new(0, 15, 0, 15)
-CheckImage.BorderColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage.Position = UDim2.new(0, 0, 0.5, 0)
-CheckImage.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-CheckImage.ImageColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage.Parent = R6Button
+local R6ButTextLabel = Instance.new("TextLabel")
+R6ButTextLabel.Size = UDim2.new(0.9500334, -10, 0, 25)
+R6ButTextLabel.BackgroundTransparency = 1
+R6ButTextLabel.Position = UDim2.new(0.115608, 0, 0, 0)
+R6ButTextLabel.TextSize = 14
+R6ButTextLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+R6ButTextLabel.Text = "R6"
+R6ButTextLabel.Font = Enum.Font.SourceSans
+R6ButTextLabel.TextXAlignment = Enum.TextXAlignment.Left
+R6ButTextLabel.Parent = R6Button
+AddUiPadding(R6ButTextLabel,0,0,0,2)
 
-local UIListLayout = Instance.new("UIListLayout")
-UIListLayout.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout.Padding = UDim.new(0, 5)
-UIListLayout.Parent = R6Button
-
-local TextLabel = Instance.new("TextLabel")
-TextLabel.Size = UDim2.new(0.9500334, -10, 0, 25)
-TextLabel.BackgroundTransparency = 1
-TextLabel.Position = UDim2.new(0.115608, 0, 0, 0)
-TextLabel.TextSize = 14
-TextLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
-TextLabel.Text = "R6"
-TextLabel.Font = Enum.Font.SourceSans
-TextLabel.TextXAlignment = Enum.TextXAlignment.Left
-TextLabel.Parent = R6Button
-
-local UIPadding = Instance.new("UIPadding")
-UIPadding.PaddingBottom = UDim.new(0, 2)
-UIPadding.Parent = TextLabel
-
-local R15Button = Instance.new("TextButton")
 R15Button.Name = "R15Button"
 R15Button.Size = UDim2.new(1, 0, 0, 20)
 R15Button.BackgroundTransparency = 1
 R15Button.TextTransparency = 1
 R15Button.Parent = ScrollingFrameBox
-
-local CheckImage1 = Instance.new("ImageLabel")
-CheckImage1.Name = "CheckImage"
-CheckImage1.AnchorPoint = Vector2.new(0, 0.5)
-CheckImage1.Size = UDim2.new(0, 15, 0, 15)
-CheckImage1.BorderColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage1.Position = UDim2.new(0, 0, 0.5, 0)
-CheckImage1.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-CheckImage1.ImageColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage1.Parent = R15Button
-
-local UIStroke = Instance.new("UIStroke")
-UIStroke.Parent = CheckImage1
-
-local UIListLayout1 = Instance.new("UIListLayout")
-UIListLayout1.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout1.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout1.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout1.Padding = UDim.new(0, 5)
-UIListLayout1.Parent = R15Button
+AddCheckMark(R15Button)
+AddUIListLayout(R15Button, {Padding = 5, FillDirection = "Horizontal", SortOrder = "LayoutOrder", VerticalAlignment = "Center"})
 
 local TextLabel1 = Instance.new("TextLabel")
 TextLabel1.Size = UDim2.new(0.9500334, -10, 0, 25)
@@ -1307,62 +2164,28 @@ TextLabel1.Text = "R15"
 TextLabel1.Font = Enum.Font.SourceSans
 TextLabel1.TextXAlignment = Enum.TextXAlignment.Left
 TextLabel1.Parent = R15Button
+AddUiPadding(TextLabel1,0,0,0,2)
 
-local UIPadding1 = Instance.new("UIPadding")
-UIPadding1.PaddingBottom = UDim.new(0, 2)
-UIPadding1.Parent = TextLabel1
-
-local SpecificButton = Instance.new("TextButton")
 SpecificButton.Name = "SpecificButton"
 SpecificButton.Size = UDim2.new(1, 0, 0, 20)
 SpecificButton.LayoutOrder = 2
 SpecificButton.BackgroundTransparency = 1
 SpecificButton.TextTransparency = 1
 SpecificButton.Parent = ScrollingFrameBox
-
-local CheckImage2 = Instance.new("ImageLabel")
-CheckImage2.Name = "CheckImage"
-CheckImage2.AnchorPoint = Vector2.new(0, 0.5)
-CheckImage2.Size = UDim2.new(0, 15, 0, 15)
-CheckImage2.BorderColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage2.Position = UDim2.new(0, 0, 0.5, 0)
-CheckImage2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-CheckImage2.Image = "rbxassetid://130396712201457"
-CheckImage2.ImageColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage2.Parent = SpecificButton
-
-local UIListLayout2 = Instance.new("UIListLayout")
-UIListLayout2.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout2.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout2.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout2.Padding = UDim.new(0, 5)
-UIListLayout2.Parent = SpecificButton
+AddCheckMark(SpecificButton, true)
+AddUIListLayout(SpecificButton, {Padding = 5, FillDirection = "Horizontal", SortOrder = "LayoutOrder", VerticalAlignment = "Center"})
 
 local TextLabel2 = Instance.new("TextLabel")
 TextLabel2.Size = UDim2.new(0.9500334, -10, 0, 25)
 TextLabel2.BackgroundTransparency = 1
-TextLabel2.Position = UDim2.new(0.115608, 0, 0, 0)
 TextLabel2.TextSize = 14
 TextLabel2.TextColor3 = Color3.fromRGB(0, 0, 0)
 TextLabel2.Text = "Spec"
 TextLabel2.Font = Enum.Font.SourceSans
 TextLabel2.TextXAlignment = Enum.TextXAlignment.Left
 TextLabel2.Parent = SpecificButton
+AddUiPadding(TextLabel2,0,0,0,2)
 
-local UIPadding2 = Instance.new("UIPadding")
-UIPadding2.PaddingBottom = UDim.new(0, 2)
-UIPadding2.Parent = TextLabel2
-
-local UIListLayout3 = Instance.new("UIListLayout")
-UIListLayout3.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout3.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout3.Parent = ScrollingFrameBox
-
-local UIStroke1 = Instance.new("UIStroke")
-UIStroke1.Thickness = 2
-UIStroke1.Parent = ChoosableFrame
-
-local PriorityBox = Instance.new("Frame")
 PriorityBox.Name = "PriorityBox"
 PriorityBox.Size = UDim2.new(0, 116, 0, 21)
 PriorityBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
@@ -1370,95 +2193,49 @@ PriorityBox.LayoutOrder = 1
 PriorityBox.Position = UDim2.new(0, 60, 0, 3)
 PriorityBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 PriorityBox.Parent = ChoosableFrame
+AddUiPadding(PriorityBox,3)
 AddHoverText(PriorityBox, "Priority of animation")
 
-local LowButton = Instance.new("TextButton")
 LowButton.Name = "LowButton"
 LowButton.Size = UDim2.new(1, 0, 0, 20)
 LowButton.BackgroundTransparency = 1
 LowButton.TextTransparency = 1
 LowButton.Parent = PriorityBox
-
-local CheckImage4 = Instance.new("ImageLabel")
-CheckImage4.Name = "CheckImage"
-CheckImage4.AnchorPoint = Vector2.new(0, 0.5)
-CheckImage4.Size = UDim2.new(0, 15, 0, 15)
-CheckImage4.BorderColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage4.Position = UDim2.new(0, 0, 0.5, 0)
-CheckImage4.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-CheckImage4.Image = "rbxassetid://130396712201457"
-CheckImage4.ImageColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage4.Parent = LowButton
-
-local UIListLayout6 = Instance.new("UIListLayout")
-UIListLayout6.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout6.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout6.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout6.Padding = UDim.new(0, 5)
-UIListLayout6.Parent = LowButton
+AddCheckMark(LowButton, true)
+AddUIListLayout(LowButton, {Padding = 5, FillDirection = "Horizontal", SortOrder = "LayoutOrder", VerticalAlignment = "Center"})
 
 local TextLabel4 = Instance.new("TextLabel")
 TextLabel4.Size = UDim2.new(0.9500334, -10, 0, 25)
 TextLabel4.BackgroundTransparency = 1
-TextLabel4.Position = UDim2.new(0.115608, 0, 0, 0)
 TextLabel4.TextSize = 14
 TextLabel4.TextColor3 = Color3.fromRGB(0, 0, 0)
 TextLabel4.Text = "Low"
 TextLabel4.Font = Enum.Font.SourceSans
 TextLabel4.TextXAlignment = Enum.TextXAlignment.Left
 TextLabel4.Parent = LowButton
+AddUiPadding(TextLabel4,0,0,0,2)
 
-local UIPadding7 = Instance.new("UIPadding")
-UIPadding7.PaddingBottom = UDim.new(0, 2)
-UIPadding7.Parent = TextLabel4
-
-local HighButton = Instance.new("TextButton")
 HighButton.Name = "HighButton"
 HighButton.Size = UDim2.new(1, 0, 0, 20)
 HighButton.BackgroundTransparency = 1
 HighButton.TextTransparency = 1
 HighButton.Parent = PriorityBox
-
-local CheckImage5 = Instance.new("ImageLabel")
-CheckImage5.Name = "CheckImage"
-CheckImage5.AnchorPoint = Vector2.new(0, 0.5)
-CheckImage5.Size = UDim2.new(0, 15, 0, 15)
-CheckImage5.BorderColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage5.Position = UDim2.new(0, 0, 0.5, 0)
-CheckImage5.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-CheckImage5.ImageColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage5.Parent = HighButton
-
-local UIListLayout7 = Instance.new("UIListLayout")
-UIListLayout7.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout7.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout7.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout7.Padding = UDim.new(0, 5)
-UIListLayout7.Parent = HighButton
+AddCheckMark(HighButton)
+AddUIListLayout(HighButton, {Padding = 5, FillDirection = "Horizontal", SortOrder = "LayoutOrder", VerticalAlignment = "Center"})
 
 local TextLabel5 = Instance.new("TextLabel")
 TextLabel5.Size = UDim2.new(0.9500334, -10, 0, 25)
 TextLabel5.BackgroundTransparency = 1
-TextLabel5.Position = UDim2.new(0.115608, 0, 0, 0)
 TextLabel5.TextSize = 14
 TextLabel5.TextColor3 = Color3.fromRGB(0, 0, 0)
 TextLabel5.Text = "High"
 TextLabel5.Font = Enum.Font.SourceSans
 TextLabel5.TextXAlignment = Enum.TextXAlignment.Left
 TextLabel5.Parent = HighButton
+AddUiPadding(TextLabel5,0,0,0,2)
 
-local UIPadding8 = Instance.new("UIPadding")
-UIPadding8.PaddingBottom = UDim.new(0, 2)
-UIPadding8.Parent = TextLabel5
+AddUIListLayout(PriorityBox, {FillDirection = "Horizontal", VerticalAlignment = "Center", SortOrder = "LayoutOrder", HorizontalFlex = "Fill"})
 
-local UIListLayout8 = Instance.new("UIListLayout")
-UIListLayout8.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout8.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout8.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout8.HorizontalFlex = Enum.UIFlexAlignment.Fill
-UIListLayout8.Parent = PriorityBox
-
-local LoopBox = Instance.new("ImageButton")
 LoopBox.Name = "LoopBox"
 LoopBox.Size = UDim2.new(0, 53, 0, 20)
 LoopBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
@@ -1471,7 +2248,6 @@ LoopBox.Image = "rbxassetid://127077202039990"
 LoopBox.Parent = ChoosableFrame
 AddHoverText(LoopBox, "Make animation looped")
 
-local PausedBox = Instance.new("Frame")
 PausedBox.Name = "PausedBox"
 PausedBox.Size = UDim2.new(0, 116, 0, 21)
 PausedBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
@@ -1479,52 +2255,31 @@ PausedBox.LayoutOrder = 1
 PausedBox.Position = UDim2.new(0, 60, 0, 25)
 PausedBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 PausedBox.Parent = ChoosableFrame
+AddUiPadding(PausedBox,3)
 AddHoverText(PausedBox, "Animation will automatically stop on selected TimePosition. (Default is 1)")
 
-local PauseButton = Instance.new("TextButton")
 PauseButton.Name = "PauseButton"
 PauseButton.Size = UDim2.new(1, 0, 1, 0)
 PauseButton.BackgroundTransparency = 1
 PauseButton.TextTransparency = 1
 PauseButton.Parent = PausedBox
-
-local CheckImage3 = Instance.new("ImageLabel")
-CheckImage3.Name = "CheckImage"
-CheckImage3.AnchorPoint = Vector2.new(0, 0.5)
-CheckImage3.Size = UDim2.new(0, 15, 0, 15)
-CheckImage3.BorderColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage3.Position = UDim2.new(0, 0, 0.5, 0)
-CheckImage3.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-CheckImage3.ImageColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage3.Parent = PauseButton
-
-local UIListLayout4 = Instance.new("UIListLayout")
-UIListLayout4.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout4.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout4.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout4.Padding = UDim.new(0, 5)
-UIListLayout4.Parent = PauseButton
+AddCheckMark(PauseButton)
+AddUIListLayout(PauseButton, {Padding = 5, FillDirection = "Horizontal", SortOrder = "LayoutOrder", VerticalAlignment = "Center"})
 
 local TextLabel3 = Instance.new("TextLabel")
 TextLabel3.Size = UDim2.new(0.5176986, -10, 0, 25)
 TextLabel3.BackgroundTransparency = 1
-TextLabel3.Position = UDim2.new(0.1769901, 0, -0.0952381, 0)
 TextLabel3.TextSize = 14
 TextLabel3.TextColor3 = Color3.fromRGB(0, 0, 0)
 TextLabel3.Text = "Pause"
 TextLabel3.Font = Enum.Font.SourceSans
 TextLabel3.TextXAlignment = Enum.TextXAlignment.Left
 TextLabel3.Parent = PauseButton
+AddUiPadding(TextLabel3,0,0,0,2)
 
-local UIPadding5 = Instance.new("UIPadding")
-UIPadding5.PaddingBottom = UDim.new(0, 2)
-UIPadding5.Parent = TextLabel3
-
-local PausedTextBox = Instance.new("TextBox")
 PausedTextBox.Name = "PausedTextBox"
-PausedTextBox.Size = UDim2.new(0, 40, 1, 0)
+PausedTextBox.Size = UDim2.new(0, 39, 1, 0)
 PausedTextBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
-PausedTextBox.Position = UDim2.new(0.6220715, 0, -0.125, 0)
 PausedTextBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 PausedTextBox.TextSize = 14
 PausedTextBox.TextColor3 = Color3.fromRGB(0, 0, 0)
@@ -1536,14 +2291,8 @@ PausedTextBox.ClearTextOnFocus = false
 PausedTextBox.TextScaled = true
 PausedTextBox.Parent = PauseButton
 
-local UIListLayout5 = Instance.new("UIListLayout")
-UIListLayout5.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout5.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout5.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout5.HorizontalFlex = Enum.UIFlexAlignment.Fill
-UIListLayout5.Parent = PausedBox
+AddUIListLayout(PausedBox, {FillDirection = "Horizontal", VerticalAlignment = "Center", SortOrder = "LayoutOrder", HorizontalFlex = "Fill"})
 
-local RunningBox = Instance.new("Frame")
 RunningBox.Name = "RunningBox"
 RunningBox.Size = UDim2.new(0, 116, 0, 21)
 RunningBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
@@ -1551,52 +2300,31 @@ RunningBox.LayoutOrder = 1
 RunningBox.Position = UDim2.new(0, 60, 0, 47)
 RunningBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 RunningBox.Parent = ChoosableFrame
+AddUiPadding(RunningBox,3)
 AddHoverText(RunningBox, "'Running' animation type. Number is a minimum WalkSpeed needed for animation to play (Default is 0)")
 
-local RunningButton = Instance.new("TextButton")
 RunningButton.Name = "RunningButton"
 RunningButton.Size = UDim2.new(1, 0, 1, 0)
 RunningButton.BackgroundTransparency = 1
 RunningButton.TextTransparency = 1
 RunningButton.Parent = RunningBox
-
-local CheckImage6 = Instance.new("ImageLabel")
-CheckImage6.Name = "CheckImage"
-CheckImage6.AnchorPoint = Vector2.new(0, 0.5)
-CheckImage6.Size = UDim2.new(0, 15, 0, 15)
-CheckImage6.BorderColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage6.Position = UDim2.new(0, 0, 0.5, 0)
-CheckImage6.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-CheckImage6.ImageColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage6.Parent = RunningButton
-
-local UIListLayout9 = Instance.new("UIListLayout")
-UIListLayout9.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout9.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout9.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout9.Padding = UDim.new(0, 5)
-UIListLayout9.Parent = RunningButton
+AddCheckMark(RunningButton)
+AddUIListLayout(RunningButton, {Padding = 5, FillDirection = "Horizontal", SortOrder = "LayoutOrder", VerticalAlignment = "Center"})
 
 local TextLabel6 = Instance.new("TextLabel")
 TextLabel6.Size = UDim2.new(0.5176986, -10, 0, 25)
 TextLabel6.BackgroundTransparency = 1
-TextLabel6.Position = UDim2.new(0.1769901, 0, -0.0952381, 0)
 TextLabel6.TextSize = 14
 TextLabel6.TextColor3 = Color3.fromRGB(0, 0, 0)
 TextLabel6.Text = "Running"
 TextLabel6.Font = Enum.Font.SourceSans
 TextLabel6.TextXAlignment = Enum.TextXAlignment.Left
 TextLabel6.Parent = RunningButton
+AddUiPadding(TextLabel6,0,0,0,2)
 
-local UIPadding10 = Instance.new("UIPadding")
-UIPadding10.PaddingBottom = UDim.new(0, 2)
-UIPadding10.Parent = TextLabel6
-
-local RunningTextBox = Instance.new("TextBox")
 RunningTextBox.Name = "RunningTextBox"
-RunningTextBox.Size = UDim2.new(0, 40, 1, 0)
+RunningTextBox.Size = UDim2.new(0, 39, 1, 0)
 RunningTextBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
-RunningTextBox.Position = UDim2.new(0.6220715, 0, -0.125, 0)
 RunningTextBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 RunningTextBox.TextSize = 14
 RunningTextBox.TextColor3 = Color3.fromRGB(0, 0, 0)
@@ -1608,14 +2336,8 @@ RunningTextBox.ClearTextOnFocus = false
 RunningTextBox.TextScaled = true
 RunningTextBox.Parent = RunningButton
 
-local UIListLayout10 = Instance.new("UIListLayout")
-UIListLayout10.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout10.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout10.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout10.HorizontalFlex = Enum.UIFlexAlignment.Fill
-UIListLayout10.Parent = RunningBox
+AddUIListLayout(RunningBox, {FillDirection = "Horizontal", VerticalAlignment = "Center", SortOrder = "LayoutOrder", HorizontalFlex = "Fill"})
 
-local IdleBox = Instance.new("Frame")
 IdleBox.Name = "IdleBox"
 IdleBox.Size = UDim2.new(0, 116, 0, 21)
 IdleBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
@@ -1623,34 +2345,18 @@ IdleBox.LayoutOrder = 1
 IdleBox.Position = UDim2.new(0, 60, 0, 69)
 IdleBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 IdleBox.Parent = ChoosableFrame
+AddUiPadding(IdleBox,3)
 AddHoverText(IdleBox, "'Idle' animation type")
 
-local IdleButton = Instance.new("TextButton")
 IdleButton.Name = "IdleButton"
 IdleButton.Size = UDim2.new(1, 0, 1, 0)
 IdleButton.BackgroundTransparency = 1
 IdleButton.TextTransparency = 1
 IdleButton.Parent = IdleBox
-
-local CheckImage7 = Instance.new("ImageLabel")
-CheckImage7.Name = "CheckImage"
-CheckImage7.AnchorPoint = Vector2.new(0, 0.5)
-CheckImage7.Size = UDim2.new(0, 15, 0, 15)
-CheckImage7.BorderColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage7.Position = UDim2.new(0, 0, 0.5, 0)
-CheckImage7.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-CheckImage7.ImageColor3 = Color3.fromRGB(0, 0, 0)
-CheckImage7.Parent = IdleButton
-
-local UIListLayout11 = Instance.new("UIListLayout")
-UIListLayout11.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout11.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout11.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout11.Padding = UDim.new(0, 5)
-UIListLayout11.Parent = IdleButton
+AddCheckMark(IdleButton)
+AddUIListLayout(IdleButton, {Padding = 5, FillDirection = "Horizontal", SortOrder = "LayoutOrder", VerticalAlignment = "Center"})
 
 local TextLabel7 = Instance.new("TextLabel")
-TextLabel7.Size = UDim2.new(0.5176986, -10, 0, 25)
 TextLabel7.BackgroundTransparency = 1
 TextLabel7.Position = UDim2.new(0.1769901, 0, -0.0952381, 0)
 TextLabel7.TextSize = 14
@@ -1659,19 +2365,9 @@ TextLabel7.Text = "Idle"
 TextLabel7.Font = Enum.Font.SourceSans
 TextLabel7.TextXAlignment = Enum.TextXAlignment.Left
 TextLabel7.Parent = IdleButton
+AddUiPadding(TextLabel7,0,0,0,2)
+AddUIListLayout(IdleBox, {FillDirection = "Horizontal", SortOrder = "LayoutOrder", VerticalAlignment = "Center", HorizontalFlex = "Fill"})
 
-local UIPadding12 = Instance.new("UIPadding")
-UIPadding12.PaddingBottom = UDim.new(0, 2)
-UIPadding12.Parent = TextLabel7
-
-local UIListLayout12 = Instance.new("UIListLayout")
-UIListLayout12.FillDirection = Enum.FillDirection.Horizontal
-UIListLayout12.VerticalAlignment = Enum.VerticalAlignment.Center
-UIListLayout12.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout12.HorizontalFlex = Enum.UIFlexAlignment.Fill
-UIListLayout12.Parent = IdleBox
-
-local PlayableAnimSaveButton = Instance.new("ImageButton")
 PlayableAnimSaveButton.Name = "PlayableAnimSaveButton"
 PlayableAnimSaveButton.AnchorPoint = Vector2.new(1, 0)
 PlayableAnimSaveButton.Size = UDim2.new(0, 50, 0, 25)
@@ -1680,10 +2376,9 @@ PlayableAnimSaveButton.Position = UDim2.new(1, 0, 0, 0)
 PlayableAnimSaveButton.BackgroundColor3 = Color3.fromRGB(37, 255, 26)
 PlayableAnimSaveButton.ScaleType = Enum.ScaleType.Fit
 PlayableAnimSaveButton.Image = "rbxassetid://6087549875"
-PlayableAnimSaveButton.Parent = SaveToEmoterFrame
+PlayableAnimSaveButton.Parent = GeneralFrame
 AddHoverText(PlayableAnimSaveButton, "Save anim to play it in Emoter")
 
-local DefaultAnimSaveButton = Instance.new("ImageButton")
 DefaultAnimSaveButton.Name = "DefaultAnimSaveButton"
 DefaultAnimSaveButton.AnchorPoint = Vector2.new(1, 0.5)
 DefaultAnimSaveButton.Size = UDim2.new(0, 50, 0, 25)
@@ -1692,10 +2387,9 @@ DefaultAnimSaveButton.Position = UDim2.new(1, 0, 0.3584906, 0)
 DefaultAnimSaveButton.BackgroundColor3 = Color3.fromRGB(99, 102, 255)
 DefaultAnimSaveButton.ScaleType = Enum.ScaleType.Fit
 DefaultAnimSaveButton.Image = "rbxassetid://6087549875"
-DefaultAnimSaveButton.Parent = SaveToEmoterFrame
+DefaultAnimSaveButton.Parent = GeneralFrame
 AddHoverText(DefaultAnimSaveButton, "Save anim to DefaultAnims Blacklist")
 
-local ToolIdleSaveButton = Instance.new("ImageButton")
 ToolIdleSaveButton.Name = "ToolIdleSaveButton"
 ToolIdleSaveButton.AnchorPoint = Vector2.new(1, 0.5)
 ToolIdleSaveButton.Size = UDim2.new(0, 50, 0, 25)
@@ -1704,10 +2398,9 @@ ToolIdleSaveButton.Position = UDim2.new(1, 0, 0.6132075, 0)
 ToolIdleSaveButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
 ToolIdleSaveButton.ScaleType = Enum.ScaleType.Fit
 ToolIdleSaveButton.Image = "rbxassetid://6087549875"
-ToolIdleSaveButton.Parent = SaveToEmoterFrame
+ToolIdleSaveButton.Parent = GeneralFrame
 AddHoverText(ToolIdleSaveButton, "Save anim to ToolIdleAnims Whitelist")
 
-local ToolActionSaveButton = Instance.new("ImageButton")
 ToolActionSaveButton.Name = "ToolActionSaveButton"
 ToolActionSaveButton.AnchorPoint = Vector2.new(1, 1)
 ToolActionSaveButton.Size = UDim2.new(0, 50, 0, 25)
@@ -1716,88 +2409,463 @@ ToolActionSaveButton.Position = UDim2.new(1, 0, 1, -1)
 ToolActionSaveButton.BackgroundColor3 = Color3.fromRGB(255, 238, 0)
 ToolActionSaveButton.ScaleType = Enum.ScaleType.Fit
 ToolActionSaveButton.Image = "rbxassetid://6087549875"
-ToolActionSaveButton.Parent = SaveToEmoterFrame
+ToolActionSaveButton.Parent = GeneralFrame
 AddHoverText(ToolActionSaveButton, "Save anim to ToolActionAnims Whitelist")
 
 
+--BundleFrame
+BundlesFrame.Parent = SaveToEmoterFrame
+BundlesFrame.Name = "BundlesFrame"
+BundlesFrame.Size = UDim2.new(1, 0, 1, -27)
+BundlesFrame.Position = UDim2.new(0, 0, 0, 27)
+BundlesFrame.BorderSizePixel = 0
+BundlesFrame.BackgroundColor3 = Color3.fromRGB(240, 255, 255)
+BundlesFrame.Visible = false
+
+BFTextsFrame.Name = "BFTextsFrame"
+BFTextsFrame.ZIndex = -1
+BFTextsFrame.Size = UDim2.new(0, 201, 1, 0)
+BFTextsFrame.BackgroundTransparency = 1
+BFTextsFrame.Parent = BundlesFrame
+
+BFObjectNameBox.Name = "BFObjectNameBox"
+BFObjectNameBox.Size = UDim2.new(0, 195, 0, 24)
+BFObjectNameBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFObjectNameBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BFObjectNameBox.TextSize = 14
+BFObjectNameBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+BFObjectNameBox.PlaceholderText = "Button name"
+BFObjectNameBox.Text = "AnimName"
+BFObjectNameBox.Font = Enum.Font.SourceSansBold
+BFObjectNameBox.ClearTextOnFocus = false
+BFObjectNameBox.TextScaled = true
+BFObjectNameBox.Parent = BFTextsFrame
+AddHoverText(BFObjectNameBox, "Name of Animation and its button. This value is used fin EmoteWheel and other things. HIGHLY recommended to avoid Spaces here. <b>Make sure</b> that name is not repeated with other animations INSIDE your bundle")
+
+BFTextNameBox.Name = "BFTextNameBox"
+BFTextNameBox.Size = UDim2.new(0, 195, 0, 24)
+BFTextNameBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFTextNameBox.LayoutOrder = 1
+BFTextNameBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BFTextNameBox.TextSize = 14
+BFTextNameBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+BFTextNameBox.PlaceholderText = "Button text"
+BFTextNameBox.Text = "AnimText"
+BFTextNameBox.Font = Enum.Font.SourceSansBold
+BFTextNameBox.ClearTextOnFocus = false
+BFTextNameBox.TextScaled = true
+BFTextNameBox.Parent = BFTextsFrame
+AddHoverText(BFTextNameBox, "Text on a Animation Button")
+
+BFAnimIdBox.Name = "BFAnimIdBox"
+BFAnimIdBox.Size = UDim2.new(0, 195, 0, 24)
+BFAnimIdBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFAnimIdBox.LayoutOrder = 4
+BFAnimIdBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BFAnimIdBox.TextSize = 14
+BFAnimIdBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+BFAnimIdBox.PlaceholderText = "Animation Id"
+BFAnimIdBox.Text = ""
+BFAnimIdBox.CursorPosition = -1
+BFAnimIdBox.Font = Enum.Font.SourceSansBold
+BFAnimIdBox.ClearTextOnFocus = false
+BFAnimIdBox.TextScaled = true
+BFAnimIdBox.Parent = BFTextsFrame
+AddUIListLayout(BFTextsFrame, {Padding = 4, FillDirection = "Horizontal", SortOrder = "LayoutOrder", Wraps = true})
+AddHoverText(BFAnimIdBox, "Id of animation")
+
+BFAltAnimIdBox.Name = "BFAltAnimIdBox"
+BFAltAnimIdBox.Size = UDim2.new(0, 195, 0, 15)
+BFAltAnimIdBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFAltAnimIdBox.LayoutOrder = 4
+BFAltAnimIdBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BFAltAnimIdBox.TextSize = 14
+BFAltAnimIdBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+BFAltAnimIdBox.PlaceholderText = "Alt Animation Id (Idle)"
+BFAltAnimIdBox.Text = ""
+BFAltAnimIdBox.Font = Enum.Font.SourceSansBold
+BFAltAnimIdBox.ClearTextOnFocus = false
+BFAltAnimIdBox.TextScaled = true
+BFAltAnimIdBox.Parent = BFTextsFrame
+AddUiPadding(BFTextsFrame,3,2,3,3)
+AddHoverText(BFAltAnimIdBox, "Id of ALT animation which will play with 1/10 chance (like in original Default script). <b>Made ONLY for Idle type</b>")
+
+BFNumbersFrame.Name = "BFNumbersFrame"
+BFNumbersFrame.AnchorPoint = Vector2.new(1, 0)
+BFNumbersFrame.Size = UDim2.new(0, 176, 0, 33)
+BFNumbersFrame.BackgroundTransparency = 1
+BFNumbersFrame.Position = UDim2.new(0, 382, 0, 0)
+BFNumbersFrame.BorderSizePixel = 0
+BFNumbersFrame.BackgroundColor3 = Color3.fromRGB(240, 255, 255)
+BFNumbersFrame.Parent = BundlesFrame
+
+BFFadeTimeBox.Name = "BFFadeTimeBox"
+BFFadeTimeBox.Size = UDim2.new(0, 86, 0, 25)
+BFFadeTimeBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFFadeTimeBox.LayoutOrder = 5
+BFFadeTimeBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BFFadeTimeBox.TextSize = 14
+BFFadeTimeBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+BFFadeTimeBox.Text = ".1"
+BFFadeTimeBox.Font = Enum.Font.SourceSansBold
+BFFadeTimeBox.ClearTextOnFocus = false
+BFFadeTimeBox.TextScaled = true
+BFFadeTimeBox.Parent = BFNumbersFrame
+AddHoverText(BFFadeTimeBox, "Fade/Transition time of animation. Works ONLY for 'Running' and 'Idle' types.\n<b>Recommended</b> value is .1 (0.1) for R6 Rig and .2 (0.2) or .19 for R15 Rig")
+
+BFAnimSpeedBox.Name = "BFAnimSpeedBox"
+BFAnimSpeedBox.Size = UDim2.new(0, 86, 0, 25)
+BFAnimSpeedBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFAnimSpeedBox.LayoutOrder = 6
+BFAnimSpeedBox.Position = UDim2.new(0.3637507, 0, 0, 0)
+BFAnimSpeedBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BFAnimSpeedBox.TextSize = 14
+BFAnimSpeedBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+BFAnimSpeedBox.Text = "1"
+BFAnimSpeedBox.Font = Enum.Font.SourceSansBold
+BFAnimSpeedBox.ClearTextOnFocus = false
+BFAnimSpeedBox.TextScaled = true
+BFAnimSpeedBox.Parent = BFNumbersFrame
+AddUiPadding(BFNumbersFrame,0,2,3,3)
+AddUIListLayout(BFNumbersFrame, {FillDirection = "Horizontal", SortOrder = "LayoutOrder", Wraps = true, VerticalFlex = "SpaceBetween"})
+AddHoverText(BFAnimSpeedBox, "Speed of animation")
+
+BFChoosableFrame.Name = "BFChoosableFrame"
+BFChoosableFrame.AnchorPoint = Vector2.new(0, 1)
+BFChoosableFrame.Size = UDim2.new(0, 231, 0, 76)
+BFChoosableFrame.BackgroundTransparency = 1
+BFChoosableFrame.Position = UDim2.new(0, 203, 0, 105)
+BFChoosableFrame.Active = true
+BFChoosableFrame.BorderSizePixel = 0
+BFChoosableFrame.ZIndex = 5
+BFChoosableFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+BFChoosableFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+BFChoosableFrame.CanvasSize = UDim2.new(0, 0, 0.5, 0)
+BFChoosableFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 0, 0)
+BFChoosableFrame.ScrollBarThickness = 5
+BFChoosableFrame.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+BFChoosableFrame.Parent = BundlesFrame
+BFChoosableFrame.ClipsDescendants = false -- TURN THIS OFF WHEN ADD MORE BUTTONS!!!
+AddUiPadding(BFChoosableFrame,3,3,3,3)
+AddUIListLayout(BFChoosableFrame, {Padding = 4, FillDirection = "Horizontal", SortOrder = "LayoutOrder", Wraps = true})
+
+BFPriorityBox.Name = "BFPriorityBox"
+BFPriorityBox.Size = UDim2.new(0, 116, 0, 21)
+BFPriorityBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFPriorityBox.Position = UDim2.new(0, 3, 0, 3)
+BFPriorityBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BFPriorityBox.Parent = BFChoosableFrame
+AddUiPadding(BFPriorityBox,3)
+AddUIListLayout(BFPriorityBox, {FillDirection = "Horizontal", VerticalAlignment = "Center", SortOrder = "LayoutOrder", HorizontalFlex = "Fill"})
+AddHoverText(BFPriorityBox, "Priority of animation. HIGHLY recommended to use only <b>Low</b> priority. This option will be more useful once i add 'Animation Replace' function")
+
+BFLowButton.Name = "BFLowButton"
+BFLowButton.Size = UDim2.new(1, 0, 0, 20)
+BFLowButton.BackgroundTransparency = 1
+BFLowButton.TextTransparency = 1
+BFLowButton.Parent = BFPriorityBox
+AddUIListLayout(BFLowButton, {FillDirection = "Horizontal", VerticalAlignment = "Center", Padding = 5, SortOrder = "LayoutOrder"})
+AddCheckMark(BFLowButton, true)
+
+local TextLabel = Instance.new("TextLabel")
+TextLabel.Size = UDim2.new(0.9500334, -10, 0, 25)
+TextLabel.BackgroundTransparency = 1
+TextLabel.Position = UDim2.new(0.115608, 0, 0, 0)
+TextLabel.TextSize = 14
+TextLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+TextLabel.Text = "Low"
+TextLabel.Font = Enum.Font.SourceSans
+TextLabel.TextXAlignment = Enum.TextXAlignment.Left
+TextLabel.Parent = BFLowButton
+AddUiPadding(TextLabel,0,0,0,2)
+
+BFHighButton.Name = "BFHighButton"
+BFHighButton.Size = UDim2.new(1, 0, 0, 20)
+BFHighButton.BackgroundTransparency = 1
+BFHighButton.TextTransparency = 1
+BFHighButton.Parent = BFPriorityBox
+AddCheckMark(BFHighButton)
+AddUIListLayout(BFHighButton, {Padding = 5, FillDirection = "Horizontal", VerticalAlignment = "Center", SortOrder = "LayoutOrder"})
+
+local TextLabel1 = Instance.new("TextLabel")
+TextLabel1.Size = UDim2.new(0.9500334, -10, 0, 25)
+TextLabel1.BackgroundTransparency = 1
+TextLabel1.TextSize = 14
+TextLabel1.TextColor3 = Color3.fromRGB(0, 0, 0)
+TextLabel1.Text = "High"
+TextLabel1.Font = Enum.Font.SourceSans
+TextLabel1.TextXAlignment = Enum.TextXAlignment.Left
+TextLabel1.Parent = BFHighButton
+AddUiPadding(TextLabel1,0,0,0,2)
+
+TypeMenu.Name = "TypeMenu"
+TypeMenu.Size = UDim2.new(0, 98, 0, 21)
+TypeMenu.BorderColor3 = Color3.fromRGB(0, 0, 0)
+TypeMenu.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+TypeMenu.TextSize = 14
+TypeMenu.TextColor3 = Color3.fromRGB(0, 0, 0)
+TypeMenu.Text = ""
+TypeMenu.Font = Enum.Font.SourceSans
+TypeMenu.ZIndex = 10
+TypeMenu.Parent = BFChoosableFrame
+AddHoverText(TypeMenu, "Select the type of movement during which the animation will play (By the way you can also use mouse wheel to switch movement type)")
+AddDropdownMenu(TypeMenu, {"Running", "Idle", "Jumping", "Falling", "Swimming", "SwimIdle", "Climbing"}, true)
+
+BFRunningBox.Name = "BFRunningBox"
+BFRunningBox.Size = UDim2.new(0, 217, 0, 21)
+BFRunningBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFRunningBox.LayoutOrder = 2
+BFRunningBox.Position = UDim2.new(0, 0, 0, 24)
+BFRunningBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BFRunningBox.Parent = BFChoosableFrame
+AddUIListLayout(BFRunningBox, {Padding = 2, FillDirection = "Horizontal", VerticalAlignment = "Center", SortOrder = "LayoutOrder"})
+
+BFRunningMinTextBox.Name = "BFRunningMinTextBox"
+BFRunningMinTextBox.Size = UDim2.new(0, 40, 1, 0)
+BFRunningMinTextBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFRunningMinTextBox.LayoutOrder = 1
+BFRunningMinTextBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BFRunningMinTextBox.TextSize = 14
+BFRunningMinTextBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+BFRunningMinTextBox.PlaceholderText = "Min"
+BFRunningMinTextBox.Text = ""
+BFRunningMinTextBox.CursorPosition = -1
+BFRunningMinTextBox.Font = Enum.Font.SourceSans
+BFRunningMinTextBox.ClearTextOnFocus = false
+BFRunningMinTextBox.TextScaled = true
+BFRunningMinTextBox.Parent = BFRunningBox
+AddHoverText(BFRunningMinTextBox, "MinWalkSpeed. The minimum WalkSpeed at which an 'Running' animation can be played")
+
+BFRunningMaxTextBox.Name = "BFRunningMaxTextBox"
+BFRunningMaxTextBox.Size = UDim2.new(0, 40, 1, 0)
+BFRunningMaxTextBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFRunningMaxTextBox.LayoutOrder = 1
+BFRunningMaxTextBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BFRunningMaxTextBox.TextSize = 14
+BFRunningMaxTextBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+BFRunningMaxTextBox.PlaceholderText = "Max"
+BFRunningMaxTextBox.Text = ""
+BFRunningMaxTextBox.Font = Enum.Font.SourceSans
+BFRunningMaxTextBox.ClearTextOnFocus = false
+BFRunningMaxTextBox.TextScaled = true
+BFRunningMaxTextBox.Parent = BFRunningBox
+AddHoverText(BFRunningMaxTextBox, "MaxWalkSpeed. The maximum WalkSpeed at which an 'Running' animation can be played")
+
+local TextLabel2 = Instance.new("TextLabel")
+TextLabel2.Size = UDim2.new(0, 56, 0, 25)
+TextLabel2.BackgroundTransparency = 1
+TextLabel2.TextSize = 14
+TextLabel2.TextColor3 = Color3.fromRGB(0, 0, 0)
+TextLabel2.Text = "Running:"
+TextLabel2.Font = Enum.Font.SourceSans
+TextLabel2.TextXAlignment = Enum.TextXAlignment.Left
+TextLabel2.Parent = BFRunningBox
+AddUiPadding(TextLabel2,3,0,0,2)
+
+BFOnJumpButton.Name = "BFOnJumpButton"
+BFOnJumpButton.ZIndex = 2
+BFOnJumpButton.Size = UDim2.new(0, 70, 1, 0)
+BFOnJumpButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFOnJumpButton.LayoutOrder = 2
+BFOnJumpButton.BackgroundTransparency = 1
+BFOnJumpButton.Position = UDim2.new(1, 0, 0, 0)
+BFOnJumpButton.TextTransparency = 1
+BFOnJumpButton.Parent = BFRunningBox
+AddUiPadding(BFOnJumpButton,4)
+AddUIListLayout(BFOnJumpButton, {Padding = 5, FillDirection = "Horizontal", VerticalAlignment = "Center"})
+AddHoverText(BFOnJumpButton, "Select this option if you want that your 'Running' animation will continue playing even when you are jumping. \nIt will ignore 'Stop animation on jump' setting, but with it i wouldn't recommend you trying to add 'Jumping' or 'Falling' animations along with it.")
+AddCheckMark(BFOnJumpButton)
+AddUIListLayout(BFHighButton, {Padding = 5, FillDirection = "Horizontal", VerticalAlignment = "Center", SortOrder = "LayoutOrder"})
+
+local TextLabel3 = Instance.new("TextLabel")
+TextLabel3.Size = UDim2.new(0.5176986, -10, 0, 25)
+TextLabel3.BackgroundTransparency = 1
+TextLabel3.TextSize = 14
+TextLabel3.TextColor3 = Color3.fromRGB(0, 0, 0)
+TextLabel3.Text = "OnJump"
+TextLabel3.Font = Enum.Font.SourceSans
+TextLabel3.TextXAlignment = Enum.TextXAlignment.Left
+TextLabel3.Parent = BFOnJumpButton
+AddUiPadding(TextLabel3,0,0,0,2)
+
+BFLoopBox.Name = "BFLoopBox"
+BFLoopBox.Size = UDim2.new(0, 53, 0, 20)
+BFLoopBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFLoopBox.LayoutOrder = 2
+BFLoopBox.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+BFLoopBox.ScaleType = Enum.ScaleType.Fit
+BFLoopBox.ImageColor3 = Color3.fromRGB(0, 0, 0)
+BFLoopBox.Image = "rbxassetid://127077202039990"
+BFLoopBox.Parent = BFChoosableFrame
+AddHoverText(BFLoopBox, "Animation looping. Made for future 'Animation Replace' function and <b>HIGHLY</b> not recommended for any other types")
+
+AddBundleAnimButton.Name = "AddBundleAnimButton"
+AddBundleAnimButton.AnchorPoint = Vector2.new(1, 0)
+AddBundleAnimButton.Size = UDim2.new(0, 50, 0, 25)
+AddBundleAnimButton.LayoutOrder = 1
+AddBundleAnimButton.Position = UDim2.new(1, 0, 0, 2)
+AddBundleAnimButton.BackgroundColor3 = Color3.fromRGB(37, 255, 26)
+AddBundleAnimButton.ScaleType = Enum.ScaleType.Fit
+AddBundleAnimButton.ImageColor3 = Color3.fromRGB(0, 0, 0)
+AddBundleAnimButton.Image = "rbxassetid://15081504003"
+AddBundleAnimButton.Parent = BundlesFrame
+AddHoverText(AddBundleAnimButton, "Add animation to bundle's animation list")
+
+Instance.new("Folder", BFRunningBox)
+RunningLockedFrame.Visible = false
+RunningLockedFrame.ZIndex = 15
+RunningLockedFrame.Size = UDim2.new(1, 0, 1, 0)
+RunningLockedFrame.BackgroundTransparency = 0.7
+RunningLockedFrame.BorderSizePixel = 0
+RunningLockedFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+RunningLockedFrame.Parent = BFRunningBox.Folder
+
+BFResultPreviewFrame.Name = "BFResultPreviewFrame"
+BFResultPreviewFrame.Size = UDim2.new(1, 0, 1, 25)
+BFResultPreviewFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFResultPreviewFrame.Position = UDim2.new(0, 0, 1, 2)
+BFResultPreviewFrame.BorderSizePixel = 0
+BFResultPreviewFrame.BackgroundColor3 = Color3.fromRGB(217, 255, 220)
+BFResultPreviewFrame.Parent = BundlesFrame
+
+BFResultsFrame.Name = "BFResultsFrame"
+BFResultsFrame.Size = UDim2.new(1, 0, 0, 104)
+BFResultsFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFResultsFrame.Position = UDim2.new(0, 0, 0, 27)
+BFResultsFrame.Active = true
+BFResultsFrame.BorderSizePixel = 0
+BFResultsFrame.BackgroundTransparency = 1
+BFResultsFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+BFResultsFrame.CanvasSize = UDim2.new(0, 0, 0.5, 0)
+BFResultsFrame.ScrollBarImageColor3 = Color3.fromRGB(0, 0, 0)
+BFResultsFrame.ScrollBarThickness = 5
+BFResultsFrame.Parent = BFResultPreviewFrame
+AddUiPadding(BFResultsFrame,4,9,4,5)
+AddUIListLayout(BFResultsFrame, {Padding = 5, SortOrder = "LayoutOrder"})
+
+BundleDataFrame.Name = "BundleDataFrame"
+BundleDataFrame.Size = UDim2.new(1, -2, 0, 25)
+BundleDataFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BundleDataFrame.Position = UDim2.new(0, 1, 0, 0)
+BundleDataFrame.BorderSizePixel = 0
+BundleDataFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BundleDataFrame.Parent = BFResultPreviewFrame
+
+BFBundleName.Name = "BFBundleName"
+BFBundleName.Size = UDim2.new(0.5, 0, 1, 0)
+BFBundleName.BackgroundTransparency = 1
+BFBundleName.BorderSizePixel = 0
+BFBundleName.TextSize = 31
+BFBundleName.TextColor3 = Color3.fromRGB(0, 0, 0)
+BFBundleName.PlaceholderText = "BundleName"
+BFBundleName.Text = ""
+BFBundleName.Font = Enum.Font.SourceSansBold
+BFBundleName.ClearTextOnFocus = false
+BFBundleName.TextScaled = true
+BFBundleName.Parent = BundleDataFrame
+AddUiPadding(BFBundleName,3,3)
+AddHoverText(BFBundleName, "Bundle name. This value is used in EmoteWheel and other things. HIGHLY recommended to avoid Spaces here. <b>Make sure</b> that name is not repeated with other bundles")
+
+BFBundleText.Name = "BFBundleText"
+BFBundleText.AnchorPoint = Vector2.new(1, 0)
+BFBundleText.Size = UDim2.new(0.5, 0, 1, 0)
+BFBundleText.BorderColor3 = Color3.fromRGB(0, 0, 0)
+BFBundleText.LayoutOrder = 2
+BFBundleText.BackgroundTransparency = 1
+BFBundleText.Position = UDim2.new(1, 0, 0, 0)
+BFBundleText.BorderSizePixel = 0
+BFBundleText.TextSize = 31
+BFBundleText.TextColor3 = Color3.fromRGB(0, 0, 0)
+BFBundleText.PlaceholderText = "BundleText"
+BFBundleText.Text = ""
+BFBundleText.CursorPosition = -1
+BFBundleText.Font = Enum.Font.SourceSansBold
+BFBundleText.ClearTextOnFocus = false
+BFBundleText.TextScaled = true
+BFBundleText.Parent = BundleDataFrame
+AddUiPadding(BFBundleText,3,3)
+AddHoverText(BFBundleText, "Bundle text")
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 0)
+UICorner.BottomRightRadius = UDim.new(0, 5)
+UICorner.Parent = BFBundleText
+local UICorner1 = Instance.new("UICorner")
+UICorner1.CornerRadius = UDim.new(0, 0)
+UICorner1.BottomRightRadius = UDim.new(0, 5)
+UICorner1.BottomLeftRadius = UDim.new(0, 5)
+UICorner1.Parent = BundleDataFrame
+local UIStroke4 = Instance.new("UIStroke")
+UIStroke4.Thickness = 3
+UIStroke4.Parent = BFResultPreviewFrame
+
+BundleSaveButton.Name = "BundleSaveButton"
+BundleSaveButton.AnchorPoint = Vector2.new(0, 1)
+BundleSaveButton.Size = UDim2.new(0, 30, 0, 30)
+BundleSaveButton.Position = UDim2.new(1, 3, 1, 0)
+BundleSaveButton.BackgroundColor3 = Color3.fromRGB(37, 255, 26)
+BundleSaveButton.ScaleType = Enum.ScaleType.Fit
+BundleSaveButton.Image = "rbxassetid://6087549875"
+BundleSaveButton.Parent = BFResultPreviewFrame
+AddHoverText(BundleSaveButton, "Add and save new bundle")
+
+local UIStroke5 = Instance.new("UIStroke")
+UIStroke5.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+UIStroke5.Thickness = 3
+UIStroke5.Parent = BundleSaveButton
+
+BundleClearButton.Name = "BundleClearButton"
+BundleClearButton.AnchorPoint = Vector2.new(0, 1)
+BundleClearButton.Size = UDim2.new(0, 20, 0, 20)
+BundleClearButton.Position = UDim2.new(1, 3, 1, -33)
+BundleClearButton.BackgroundColor3 = Color3.fromRGB(241, 60, 0)
+BundleClearButton.ImageColor3 = Color3.fromRGB(0, 0, 0)
+BundleClearButton.ScaleType = Enum.ScaleType.Fit
+BundleClearButton.Image = "rbxassetid://14002617467"
+BundleClearButton.Parent = BFResultPreviewFrame
+AddHoverText(BundleClearButton, "Clear list")
+
 -- UI Decorations
-local UiCornerParts = {"SideFrame", "OpenGUI", "CloseGUI", "LaunchEmoterButton", "SaveToEmoterButton", "GuiTopFrame", "DestroyGUI", "GuiBottomFrame", "CharStartButton", "ObjectStartButton", "ModelValue", "ObjectModelValue", "ViewportFrame", "AnimTypeButton", "DetectDefaultAnimsButton"}
-local UiStrokeParts = {"SideFrame", "PlayableAnimSaveButton", "DefaultAnimSaveButton", "ToolIdleSaveButton", "ToolActionSaveButton", "GuiTopFrame", "GuiBottomFrame", "CharStartButton", "ObjectStartButton", "ResultsListFrame", "AnimObjResultsListFrame", "ExportButton"}
-local UiStroke1Parts = {"ModelValue", "ObjectModelValue"}
-local UiGradientParts = {"SideFrame", "OpenGUI", "CloseGUI", "LaunchEmoterButton", "PlayableAnimSaveButton", "DefaultAnimSaveButton", "ToolIdleSaveButton", "ToolActionSaveButton", "SaveToEmoterButton", "GuiTopFrame", "GuiBottomFrame", "DestroyGUI", "CharStartButton", "ObjectStartButton", "AnimTypeButton", "DetectDefaultAnimsButton", "ExportButton"}
-for _, UiPart in ipairs(AnimIdDetector:GetDescendants()) do
-	if table.find(UiCornerParts, UiPart.Name) then
-		local UICorner = Instance.new("UICorner")
-		UICorner.Parent = UiPart
-		UICorner.CornerRadius = UDim.new(0, 5)
-		if UiPart.Name == "GuiTopFrame" then
-			UICorner.BottomRightRadius = UDim.new(0, 0)
-			UICorner.BottomLeftRadius = UDim.new(0, 0)
-		elseif UiPart.Name == "GuiBottomFrame" then
-			UICorner.TopLeftRadius = UDim.new(0, 0)
-			UICorner.TopRightRadius = UDim.new(0, 0)
-		end
+local UiCornerParts = {"SaveSettingsButton", "LaunchIdDetectorButton", "GithubLinkButton", "SettingsFrame", "SideFrame", "PlayerValue", "SideFrame", "OpenGUI", "CloseGUI", "LaunchEmoterButton", "SaveToEmoterButton", "GuiTopFrame", "DestroyGUI", "GuiBottomFrame", "ModelValue", "ObjectModelValue", "ViewportFrame", "AnimTypeButton", "DetectDefaultAnimsButton"}
+local UiStrokeParts = {"SettingsFrame", "ResultsClearButton", "ChangeTypeButton", "BundleClearButton", "BundlesFrame", "AddBundleAnimButton", "BundleDataFrame", "ChoosableFrame", "BundlePageButton", "STEFGuiTopFrame", "TextsFrame", "SideFrame", "PlayableAnimSaveButton", "DefaultAnimSaveButton", "ToolIdleSaveButton", "ToolActionSaveButton", "GuiTopFrame", "GuiBottomFrame", "CharStartButton", "ObjectStartButton", "ResultsListFrame", "AnimObjResultsListFrame", "ExportButton"}
+local UiStroke1Parts = {"SaveSettingsButton", "LaunchIdDetectorButton", "GithubLinkButton", "PlayerValue", "BFBundleText", "ModelValue", "ObjectModelValue"}
+local UiGradientParts = {"SideFrame","ChangeTypeButton", "AddBundleAnimButton", "BundleSaveButton", "BundlePageButton", "GeneralPageButton", "STEFGuiTopFrame", "SideFrame", "OpenGUI", "CloseGUI", "LaunchEmoterButton", "PlayableAnimSaveButton", "DefaultAnimSaveButton", "ToolIdleSaveButton", "ToolActionSaveButton", "SaveToEmoterButton", "GuiTopFrame", "GuiBottomFrame", "DestroyGUI", "CharStartButton", "ObjectStartButton", "AnimTypeButton", "DetectDefaultAnimsButton", "ExportButton"}
 
-	end
-
-	if table.find(UiStrokeParts, UiPart.Name) or table.find(UiStroke1Parts, UiPart.Name) then
-		local UIStroke = Instance.new("UIStroke")
-		UIStroke.Parent = UiPart
-		UIStroke.Thickness = 2
-		UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		if table.find(UiStroke1Parts, UiPart.Name) then
-			UIStroke.Thickness = 1
-		end
-	end
-
-	if table.find(UiGradientParts, UiPart.Name) then
-		local UIGradient = Instance.new("UIGradient")
-		UIGradient.Parent = UiPart
-		UIGradient.Color = ColorSequence.new(Color3.fromRGB(207, 207, 207), Color3.fromRGB(255, 255, 255))
-		UIGradient.Rotation = -90
-	end
-
-	if (UiPart.Parent.Name == "ScrollingFrame" or UiPart.Parent.Name == "ScrollingFrameR15") and UiPart:IsA("TextButton") then
-		local UICorner = Instance.new("UICorner")
-		UICorner.Parent = UiPart
-		UICorner.CornerRadius = UDim.new(0, 3)
-		local UIStroke = Instance.new("UIStroke")
-		UIStroke.Parent = UiPart
-		UIStroke.Thickness = 1
-		UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		local UIGradient = Instance.new("UIGradient")
-		UIGradient.Parent = UiPart
-		UIGradient.Color = ColorSequence.new(Color3.fromRGB(207, 207, 207), Color3.fromRGB(255, 255, 255))
-		UIGradient.Rotation = -90
-
-	end
-end
-local function AddUiPadding(Part, left, right, top, bottom)
+local function AddDecorations()
 	for _, UiPart in ipairs(AnimIdDetector:GetDescendants()) do
-		if UiPart.Name == Part then
-			local UIPadding = Instance.new("UIPadding")
-			UIPadding.PaddingLeft = UDim.new(0, left)
-			UIPadding.PaddingRight = UDim.new(0, right)
-			UIPadding.PaddingTop = UDim.new(0, top)
-			UIPadding.PaddingBottom = UDim.new(0, bottom)
-			UIPadding.Parent = UiPart
+		if table.find(UiCornerParts, UiPart.Name) then
+			local UICorner = Instance.new("UICorner")
+			UICorner.Parent = UiPart
+			UICorner.CornerRadius = UDim.new(0, 5)
+			if UiPart.Name == "GuiTopFrame" then
+				UICorner.BottomRightRadius = UDim.new(0, 0)
+				UICorner.BottomLeftRadius = UDim.new(0, 0)
+			elseif UiPart.Name == "GuiBottomFrame" then
+				UICorner.TopLeftRadius = UDim.new(0, 0)
+				UICorner.TopRightRadius = UDim.new(0, 0)
+			end
+
+		end
+
+		if table.find(UiStrokeParts, UiPart.Name) or table.find(UiStroke1Parts, UiPart.Name) then
+			local UIStroke = Instance.new("UIStroke")
+			UIStroke.Parent = UiPart
+			UIStroke.Thickness = 2
+			UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			if table.find(UiStroke1Parts, UiPart.Name) then
+				UIStroke.Thickness = 1
+			end
+		end
+
+		if table.find(UiGradientParts, UiPart.Name) then
+			local UIGradient = Instance.new("UIGradient")
+			UIGradient.Parent = UiPart
+			UIGradient.Color = ColorSequence.new(Color3.fromRGB(207, 207, 207), Color3.fromRGB(255, 255, 255))
+			UIGradient.Rotation = -90
 		end
 	end
 end
-
-AddUiPadding("ResultsListFrame",5,16,5,5)
-AddUiPadding("AnimObjResultsListFrame",5,16,5,5)
-AddUiPadding("ModelValue",2,2)
-AddUiPadding("GuiBottomFrame",3)
-AddUiPadding("TextsFrame",3,3,3,3)
-AddUiPadding("NumberssFrame",0,2,3,3)
-AddUiPadding("ScrollingFrameBox",4)
-AddUiPadding("ChoosableFrame",0,0,0,3)
-AddUiPadding("PausedBox",3)
-AddUiPadding("PriorityBox",3)
-AddUiPadding("RunningBox",3)
-AddUiPadding("IdleBox",3)
-
+AddDecorations()
 
 -- Functions
 OpenGUI.MouseButton1Click:connect(function()
@@ -1812,9 +2880,11 @@ CloseGUI.MouseButton1Click:connect(function()
 end)
 DestroyGUI.MouseButton1Click:connect(function()
 	AnimIdDetector:Destroy()
+	GUIActive = false
 end)
 SFDestroyGUI.MouseButton1Click:connect(function()
 	AnimIdDetector:Destroy()
+	GUIActive = false
 end)
 
 AnimTypeButton.MouseButton1Click:Connect(function()
@@ -1822,12 +2892,74 @@ AnimTypeButton.MouseButton1Click:Connect(function()
 	AnimObjResultsListFrame.Visible = not AnimObjResultsListFrame.Visible
 	CharStartButton.Visible = not CharStartButton.Visible
 	ObjectStartButton.Visible = not ObjectStartButton.Visible
-	ModelValue.Visible = not ModelValue.Visible
 	ObjectModelValue.Visible = not ObjectModelValue.Visible
+	ChangeSearchTypeButton.Visible = not ChangeSearchTypeButton.Visible
 	if ResultsListFrame.Visible == true then
+		if UsePlayerValue then
+			PlayerValue.Visible = true
+		else
+			ModelValue.Visible = true
+		end
 		AnimTypeButton.Image = "rbxassetid://88751076321975"
+		AnimsCount.Text = #ResultsListFrame:GetChildren() - 3
 	else
+		ModelValue.Visible = false
+		PlayerValue.Visible = false
 		AnimTypeButton.Image = "rbxassetid://85975257618857"
+		AnimsCount.Text = #AnimObjResultsListFrame:GetChildren() - 3
+	end
+end)
+ChangeSearchTypeButton.MouseButton1Click:Connect(function()
+	UsePlayerValue = not PlayerValue.Visible
+	if UsePlayerValue then
+		PlayerValue.Visible = true
+		ModelValue.Visible = false
+		ChangeSearchTypeButton.ImageRectSize = Vector2.new(72, 72)
+		ChangeSearchTypeButton.ImageRectOffset = Vector2.new(293, 292)
+	else
+		PlayerValue.Visible = false
+		ModelValue.Visible = true
+		ChangeSearchTypeButton.ImageRectSize = Vector2.new(70, 70)
+		ChangeSearchTypeButton.ImageRectOffset = Vector2.new(220, 74)
+	end
+end)
+PlayerValue:FindFirstChild("OutText"):GetPropertyChangedSignal("Text"):Connect(function()
+	PlayerValue.Text = PlayerValue.OutText.Text
+end)
+ModelValue:GetPropertyChangedSignal("Text"):Connect(function()
+	if ModelValue.Text == "" then
+		ErrorMark.Visible = false
+		ModelValue.UIStroke.Thickness = 1
+		ModelValue.UIStroke.Color = Color3.fromRGB(0, 0, 0)
+		return
+	end
+	local foundObject = findObjectByPath(ModelValue.Text)
+	if not foundObject then
+		ErrorMark.Visible = true
+		ModelValue.UIStroke.Thickness = 2
+		ModelValue.UIStroke.Color = Color3.fromRGB(255, 0, 0)
+	else
+		ErrorMark.Visible = false
+		ModelValue.UIStroke.Thickness = 1
+		ModelValue.UIStroke.Color = Color3.fromRGB(0, 0, 0)
+	end
+end)
+ObjectModelValue:GetPropertyChangedSignal("Text"):Connect(function()
+	if ObjectModelValue.Text == "" then
+		ObjectErrorMark.Visible = false
+		ObjectModelValue.UIStroke.Thickness = 1
+		ObjectModelValue.UIStroke.Color = Color3.fromRGB(0, 0, 0)
+		return
+	end
+	local foundObject = findObjectByPath(ObjectModelValue.Text, true)
+	if not foundObject then
+		ObjectErrorMark.Visible = true
+		ObjectModelValue.UIStroke.Thickness = 2
+		ObjectModelValue.UIStroke.Color = Color3.fromRGB(255, 0, 0)
+	else
+		ObjectErrorMark.Visible = false
+		ObjectModelValue.UIStroke.Thickness = 1
+		ObjectModelValue.UIStroke.Color = Color3.fromRGB(0, 0, 0)
 	end
 end)
 
@@ -1835,27 +2967,73 @@ SaveToEmoterButton.MouseButton1Click:Connect(function()
 	SaveToEmoterFrame.Visible = not SaveToEmoterFrame.Visible
 end)
 
-DetectDefaultAnimsButton.MouseButton1Click:Connect(function()
-	DetectDefaultAnims = not DetectDefaultAnims
-	if DetectDefaultAnims == true then	
-		DetectDefaultAnimsButton.BackgroundColor3 = Color3.fromRGB(137, 165, 255)
-	else
-		DetectDefaultAnimsButton.BackgroundColor3 = Color3.fromRGB(198, 211, 255)
-	end
+SettingsButton.MouseButton1Click:Connect(function()
+	SettingsFrame.Visible = not SettingsFrame.Visible
 end)
 
 LaunchEmoterButton.MouseButton1Click:Connect(function()
 	loadstring(game:HttpGet("https://raw.githubusercontent.com/Fixel656/Roblox-Emotes-GUI-Script-R6-R15/refs/heads/main/MainScript.lua",true))()
 end)
 
+ResultsClearButton.MouseButton1Click:Connect(function()
+	if ResultsListFrame.Visible == true then
+		for i, v in pairs(ResultsListFrame:GetChildren()) do
+			if v:IsA("Frame") then
+				v:Destroy()
+			end
+		end
+	else
+		for i, v in pairs(AnimObjResultsListFrame:GetChildren()) do
+			if v:IsA("Frame") then
+				v:Destroy()
+			end
+		end
+	end
+end)
+
+ResultsListFrame.ChildAdded:Connect(function()
+	if ResultsListFrame.Visible == true then
+		AnimsCount.Text = #ResultsListFrame:GetChildren() - 3
+	end
+end)
+ResultsListFrame.ChildRemoved:Connect(function()
+	if ResultsListFrame.Visible == true then
+		AnimsCount.Text = #ResultsListFrame:GetChildren() - 3
+	end	
+end)
+AnimObjResultsListFrame.ChildAdded:Connect(function()
+	if AnimObjResultsListFrame.Visible == true then
+		AnimsCount.Text = #AnimObjResultsListFrame:GetChildren() - 3
+	end
+end)
+AnimObjResultsListFrame.ChildRemoved:Connect(function()
+	if AnimObjResultsListFrame.Visible == true then
+		AnimsCount.Text = #AnimObjResultsListFrame:GetChildren() - 3
+	end
+end)	
+
+GeneralPageButton.MouseButton1Click:Connect(function()
+	GeneralFrame.Visible = true
+	BundlesFrame.Visible = false
+	GeneralPageButton.TextStrokeTransparency = 0
+	BundlePageButton.TextStrokeTransparency = 1
+end)
+BundlePageButton.MouseButton1Click:Connect(function()
+	GeneralFrame.Visible = false
+	BundlesFrame.Visible = true
+	GeneralPageButton.TextStrokeTransparency = 1
+	BundlePageButton.TextStrokeTransparency = 0
+end)
+
+
+--GeneralFrameButtons
 R6Button.MouseButton1Click:Connect(function()
 	ScrollFrameType = "R6"
 	R6Button.CheckImage.Image = "rbxassetid://130396712201457"
 	R15Button.CheckImage.Image = ""
 	SpecificButton.CheckImage.Image = ""
 end)
-R15Button.MouseButton1Click:Connect(function()
-	ScrollFrameType = "R15"
+R15Button.MouseButton1Click:Connect(function()	ScrollFrameType = "R15"
 	R6Button.CheckImage.Image = ""
 	R15Button.CheckImage.Image = "rbxassetid://130396712201457"
 	SpecificButton.CheckImage.Image = ""
@@ -1866,7 +3044,6 @@ SpecificButton.MouseButton1Click:Connect(function()
 	R15Button.CheckImage.Image = ""
 	SpecificButton.CheckImage.Image = "rbxassetid://130396712201457"
 end)
-
 LowButton.MouseButton1Click:Connect(function()
 	Priority = "PriorLow"
 	LowButton.CheckImage.Image = "rbxassetid://130396712201457"
@@ -1877,7 +3054,6 @@ HighButton.MouseButton1Click:Connect(function()
 	LowButton.CheckImage.Image = ""
 	HighButton.CheckImage.Image = "rbxassetid://130396712201457"
 end)
-
 PauseButton.MouseButton1Click:Connect(function()
 	PausedValue = not PausedValue
 	if PausedValue == true then
@@ -1914,7 +3090,6 @@ IdleButton.MouseButton1Click:Connect(function()
 	PauseButton.CheckImage.Image = ""
 	RunningButton.CheckImage.Image = ""
 end)
-
 LoopBox.MouseButton1Click:Connect(function()
 	Looped = not Looped
 	if Looped then
@@ -1924,11 +3099,104 @@ LoopBox.MouseButton1Click:Connect(function()
 	end
 end)
 
+--BundlesFrameButtons
+BFLowButton.MouseButton1Click:Connect(function()
+	BFPriority = "PriorLow"
+	BFLowButton.CheckImage.Image = "rbxassetid://130396712201457"
+	BFHighButton.CheckImage.Image = ""
+end)
+BFHighButton.MouseButton1Click:Connect(function()
+	BFPriority = "PriorHigh"
+	BFLowButton.CheckImage.Image = ""
+	BFHighButton.CheckImage.Image = "rbxassetid://130396712201457"
+end)
+BFLoopBox.MouseButton1Click:Connect(function()
+	BFLooped = not BFLooped
+	if BFLooped then
+		BFLoopBox.BackgroundColor3 = Color3.new(0, 1, 0)
+	else
+		BFLoopBox.BackgroundColor3 = Color3.new(1, 0, 0)
+	end
+end)
+BFOnJumpButton.MouseButton1Click:Connect(function()
+	BFOnJump = not BFOnJump
+	if BFOnJump then
+		BFOnJumpButton.CheckImage.Image = "rbxassetid://130396712201457"
+	else
+		BFOnJumpButton.CheckImage.Image = ""
+	end
+end)
+TypeMenu:FindFirstChild("OutText"):GetPropertyChangedSignal("Text"):Connect(function()
+	BFAnimType = TypeMenu:FindFirstChild("OutText").Text
+	BFObjectNameBox.Text = TypeMenu:FindFirstChild("OutText").Text
+	BFTextNameBox.Text = TypeMenu:FindFirstChild("OutText").Text
+	if TypeMenu.OutText.Text ~= "Running" then
+		RunningLockedFrame.Visible = true
+		BFOnJumpButton.Interactable = false
+		BFRunningMaxTextBox.Interactable = false
+		BFRunningMinTextBox.Interactable = false
+	else
+		RunningLockedFrame.Visible = false
+		BFOnJumpButton.Interactable = true
+		BFRunningMaxTextBox.Interactable = true
+		BFRunningMinTextBox.Interactable = true
+		BFObjectNameBox.Text = "Run"
+		BFTextNameBox.Text = "Run"
+	end
+	if TypeMenu.OutText.Text ~= "Idle" then
+		BFAltAnimIdBox.Interactable = false
+		BFAltAnimIdBox.BackgroundColor3 = Color3.fromRGB(170, 170, 170)
+		BFAltAnimIdBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 100)
+	else
+		BFAltAnimIdBox.Interactable = true
+		BFAltAnimIdBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		BFAltAnimIdBox.PlaceholderColor3 = Color3.fromRGB(127, 127, 127)
+	end
+	if TypeMenu.OutText.Text == "Jumping" then
+		BFObjectNameBox.Text = "Jump"
+		BFTextNameBox.Text = "Jump"
+	elseif TypeMenu.OutText.Text == "Falling" then
+		BFObjectNameBox.Text = "Fall"
+		BFTextNameBox.Text = "Fall"
+	elseif TypeMenu.OutText.Text == "Swimming" then
+		BFObjectNameBox.Text = "Swim"
+		BFTextNameBox.Text = "Swim"
+	elseif TypeMenu.OutText.Text == "Climbing" then
+		BFObjectNameBox.Text = "Climb"
+		BFTextNameBox.Text = "Climb"
+	end
+end)
+
+
+--Settings
+DetectDefaultAnimsOption.MouseButton1Click:Connect(function()
+	DetectDefaultAnims = not DetectDefaultAnims
+	if DetectDefaultAnims then
+		DetectDefaultAnimsOption.CheckImage.Image = "rbxassetid://130396712201457"
+	else
+		DetectDefaultAnimsOption.CheckImage.Image = ""
+	end
+end)
+DelayNumBox:GetPropertyChangedSignal("Text"):Connect(function()
+	DragDelay = tonumber(DelayNumBox.Text)
+end)
+SaveSettingsButton.MouseButton2Click:Connect(function()
+	--To do
+end)
+LaunchEmoterButton.MouseButton1Click:Connect(function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/Fixel656/Emoter-GUI_Roblox-Animations-Script/refs/heads/main/MainScript.lua",true))()
+end)
+GithubLinkButton.MouseButton1Click:Connect(function()
+	setclipboard("https://github.com/Fixel656/Emoter-GUI_Roblox-Animations-Script/tree/main")
+	Notify({Title = "Copied", Text = "Copied link to your clipboard!", Time = 3})
+end)
+
+
 --Next function is really hard for me to do with my own hands. Had to use some ai, sorry :(
-local function FormatJSON(data)
+function FormatJSON(data)
 	local result = "{\n"
 
-	-- Вспомогательная функция для форматирования значений (включая вложенные массивы)
+	-- Helper function for formatting values ​​(including nested arrays)
 	local function formatValue(val)
 		if type(val) == "string" then
 			return '"' .. val .. '"'
@@ -1963,7 +3231,7 @@ local function FormatJSON(data)
 	for j, bundle in ipairs(customBundles) do
 		result = result .. "\t\t[\n"
 		for k, item in ipairs(bundle) do
-			result = result .. "\t\t\t" .. formatValue(item)
+			result = result .. "\t\t" .. formatValue(item)
 			if k < #bundle then
 				result = result .. ",\n"
 			else
@@ -2039,12 +3307,14 @@ local function FormatJSON(data)
 	return result
 end
 
-
-local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, LayoutOrder, AnimId, FadeTime, AnimSpeed, AnimType, Looped)
-	local targetNumber = tostring(game.GameId)
+function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, LayoutOrder, AnimId, FadeTime, AnimSpeed, AnimType, Looped)
+	local TargetGameId = tostring(game.GameId)
 	local folderPath = "EmoterData/SpecificAnims"
 	local targetFilePath = nil
 	local fileFound = false
+
+	local AnimIdString = tostring(AnimId)
+	local FinalName = ButtonName
 
 	if AnimId == "" or AnimId == nil then
 		Notify({Title = "Error!", Text = "You need to have AnimId to add new animation!", Time = 3})
@@ -2065,7 +3335,7 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 
 		if extractedNumber then
 			--print("[AnimId Detector]: Found file: " .. fileName .. " | Extracted number: " .. extractedNumber)
-			if extractedNumber == targetNumber then
+			if extractedNumber == TargetGameId then
 				print("[AnimId Detector]: Found file: " .. filePath)
 				fileFound = true
 				targetFilePath = filePath
@@ -2075,8 +3345,8 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 		end
 	end
 	if not fileFound then
-		warn("[AnimId Detector]: File with Id " .. targetNumber .. "hasn't found in files, Creating a new one")
-		targetFilePath = "EmoterData/SpecificAnims/"..targetNumber.." (".. game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name ..").lua"
+		warn("[AnimId Detector]: File with Id " .. TargetGameId .. "hasn't found in files, Creating a new one")
+		targetFilePath = "EmoterData/SpecificAnims/"..TargetGameId.." (".. game:GetService("MarketplaceService"):GetProductInfoAsync(game.PlaceId).Name ..").lua"
 	end
 
 	local fileContent
@@ -2103,50 +3373,64 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 		warn("[AnimId Detector]: File hasn't found. Creating a new one...")
 	end
 
-	local animIdStr = tostring(AnimId)
-	local FinalName = ButtonName
-
 	--Searching for Id dublicate
 	local SameId = false
+	local Answered = false
 	if Category == "Emote" then
 		for _, emote in ipairs(data["CustomEmotes"]) do
-			if emote[5] == tonumber(animIdStr) then
-				warn(string.format("[AnimId Detector]: There's already anim with Id %s named '%s'", animIdStr, emote[1]))
-				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..animIdStr.."</b> named <b>"..emote[1].."</b>", Time = 3})
-				--game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Error", Text = "There's already anim with Id "..animIdStr.." named "..emote[1], Duration = 3})
+			if tostring(emote[5]) == AnimIdString then
+				warn(string.format("[AnimId Detector]: There's already anim with Id %s named '%s'", AnimIdString, emote[1]))
+				Notify({Title = "Warning!", Text = "There's already animation with Id <b>"..AnimIdString.."</b> named <b>"..emote[1].."</b>. Do you want to proceed anyways?", Time = false, Choice1Text = "Add anyways",
+					Choice1Function = function()
+						Answered = true
+						SameId = false
+					end,
+					Choice2Text = "Don't add",
+					Choice2Function = function()
+						Answered = true
+					end})
 				SameId = true
 				break
 			end
 		end
 	elseif Category == "DefaultAnim" then
 		for _, emote in ipairs(data["DefaultAnims"]) do
-			if emote == animIdStr then
-				warn(string.format("[AnimId Detector]: There's already anim with Id %s", animIdStr))
-				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..animIdStr, Time = 3})
+			if emote == AnimIdString then
+				warn(string.format("[AnimId Detector]: There's already anim with Id %s", AnimIdString))
+				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..AnimIdString, Time = 3})
 				SameId = true
 				break
 			end
 		end
 	elseif Category == "ToolActionAnim" then
 		for _, emote in ipairs(data["ToolActionAnims"]) do
-			if emote == animIdStr then
-				warn(string.format("[AnimId Detector]: There's already anim with Id %s", animIdStr))
-				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..animIdStr, Time = 3})
+			if emote == AnimIdString then
+				warn(string.format("[AnimId Detector]: There's already anim with Id %s", AnimIdString))
+				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..AnimIdString, Time = 3})
 				SameId = true
 				break
 			end
 		end
 	elseif Category == "ToolIdleAnim" then
 		for _, emote in ipairs(data["ToolIdleAnims"]) do
-			if emote == animIdStr then
-				warn(string.format("[AnimId Detector]: There's already anim with Id %s", animIdStr))
-				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..animIdStr, Time = 3})
+			if emote == AnimIdString then
+				warn(string.format("[AnimId Detector]: There's already anim with Id %s", AnimIdString))
+				Notify({Title = "Error!", Text = "There's already animation with Id <b>"..AnimIdString, Time = 3})
 				SameId = true
 				break
 			end
 		end
 	end
-	if SameId then return end
+	if SameId then 
+		if Category == "Emote" then
+			while not Answered do
+				task.wait(.1)
+			end
+			if SameId then return end
+		else
+			return
+		end
+	end
 
 	--Find duplicates by name and auto-add numbers
 	local nameExists = true
@@ -2168,31 +3452,22 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 			end
 		end
 	end
-
 	if counter > 0 then
 		print("[AnimId Detector]: There's already anim with this name, changing to: " .. FinalName)
 	end
 
 	local newEmoteArray = {
-		FinalName, 
-		ButtonText,
-		ScrollFrameType, 
-		LayoutOrder, 
-		animIdStr, 
-		FadeTime, 
-		AnimSpeed, 
-		AnimType, 
-		Looped
+		FinalName, ButtonText, ScrollFrameType, LayoutOrder, AnimIdString, FadeTime, AnimSpeed, AnimType, Looped
 	}
 
 	if Category == "Emote" then
 		table.insert(data["CustomEmotes"], newEmoteArray)
 	elseif Category == "DefaultAnim" then
-		table.insert(data["DefaultAnims"], animIdStr)
+		table.insert(data["DefaultAnims"], AnimIdString)
 	elseif Category == "ToolActionAnim" then
-		table.insert(data["ToolActionAnims"], animIdStr)
+		table.insert(data["ToolActionAnims"], AnimIdString)
 	elseif Category == "ToolIdleAnim" then
-		table.insert(data["ToolIdleAnims"], animIdStr)
+		table.insert(data["ToolIdleAnims"], AnimIdString)
 	end
 
 	local FormatedText = FormatJSON(data)
@@ -2202,7 +3477,7 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 	end)
 
 	if successWrite then
-		print("[AnimId Detector]: Animation '" ..FinalName.." and Id " ..animIdStr.. "' Successfully Added")
+		print("[AnimId Detector]: Animation '" ..FinalName.." and Id " ..AnimIdString.. "' Successfully Added")
 
 		if Category == "Emote" then
 			Notify({Title = "Saved as Custom Emote!", Text = "Added animation to file", Time = 3})
@@ -2219,18 +3494,199 @@ local function AddNewEmote(Category, ButtonName, ButtonText, ScrollFrameType, La
 	end
 end
 
+local function AddNewBundleAnimation(Category, ButtonName, ButtonText, AnimId, AltAnimId, FadeTime, AnimSpeed, AnimType, Looped)
+	local AnimIdStr = tostring(AnimId)
+	local AltAnimIdStr = tostring(AltAnimId)
+	local FinalName = ButtonName
+	local FinalId = AnimIdStr
+
+	if FinalName == "" or ButtonText == "" then
+		Notify({Title = "Error!", Text = "You need to have Button Name and Button Text filled in to add an animation!", Time = 3})
+		warn("[AnimId Detector]: You need to have Button Name and Button Text filled in!") return
+	elseif AnimId == "" then
+		Notify({Title = "Error!", Text = "You need to have Animation Id filled in to add an animation!", Time = 3})
+		warn("[AnimId Detector]: You need to have Animation Id filled in!") return
+	end
+
+	local SameId = false
+	local Answered = false
+	for i, Anim in ipairs(BundleData) do
+		if tostring(Anim[3]) == AnimIdStr then
+			warn(string.format("[AnimId Detector]: There's already anim with Id %s named '%s'", AnimIdStr, Anim[1]))
+			Notify({Title = "Warning!", Text = "There's already animation with Id <b>"..AnimIdStr.."</b> named <b>"..Anim[1].."</b>. Do you want to proceed anyways?", Time = false, Choice1Text = "Add anyways",
+				Choice1Function = function()
+					Answered = true
+					SameId = false
+				end,
+				Choice2Text = "Don't add",
+				Choice2Function = function()
+					Answered = true
+				end})
+			SameId = true
+			break
+		end
+	end
+	if SameId then 
+		while not Answered do
+			task.wait(.1)
+		end
+		if SameId then return end
+	end
+
+	--Find duplicates by name and auto-add numbers
+	local nameExists = true
+	local counter = 0
+	while nameExists do
+		nameExists = false
+		-- If not first iteration, collect a new name
+		if counter > 0 then
+			FinalName = ButtonName .. tostring(counter)
+		end
+
+		for i, emote in ipairs(BundleData) do
+			if emote[1] == FinalName then
+				nameExists = true
+				counter = counter + 1
+				break
+			end
+		end
+	end
+	if counter > 0 then
+		print("[AnimId Detector]: There's already animation with this name, changing to: " .. FinalName)
+	end
+
+	if Category == "Idle" and AltAnimIdStr ~= "" then
+		FinalId = {AnimIdStr, AltAnimIdStr}
+	end
+
+	local NewAnimArray = {
+		FinalName, 
+		ButtonText,
+		FinalId, 
+		FadeTime, 
+		AnimSpeed, 
+		AnimType, 
+		Looped
+	}
+
+	table.insert(BundleData, NewAnimArray)
+	--print(BundleData)
+	AddBundleResult(Category, NewAnimArray)
+end
+local function AddNewBundle(BundleTable, BundleName, BundleText)
+	local TargetGameId = tostring(game.GameId)
+	local folderPath = "EmoterData/SpecificAnims"
+	local targetFilePath = nil
+	local fileFound = false
+	BundleTable = table.clone(BundleData)
+	local FinalName = BundleName
+
+	if (BundleName == "" or BundleText == "") then
+		Notify({Title = "Error!", Text = "You need to have BundleName and BundleText to add a bundle!", Time = 3})
+		return
+	end
+
+	local success, files = pcall(listfiles, folderPath)
+	if not success then
+		warn("[AnimId Detector]: Your exploit doesn't support function listfiles() or folder id empty")
+		return
+	end
+	for _, filePath in ipairs(files) do
+		local fileName = filePath:match("[^/\\]+$") or filePath
+		local extractedNumber = fileName:match("(%d+)")
+
+		if extractedNumber then
+			--print("[AnimId Detector]: Found file: " .. fileName .. " | Extracted number: " .. extractedNumber)
+			if extractedNumber == TargetGameId then
+				print("[AnimId Detector]: Found file: " .. filePath)
+				fileFound = true
+				targetFilePath = filePath
+
+				break
+			end
+		end
+	end
+	if not fileFound then
+		warn("[AnimId Detector]: File with Id " .. TargetGameId .. "hasn't found in files, Creating a new one")
+		targetFilePath = "EmoterData/SpecificAnims/"..TargetGameId.." (".. game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name ..").lua"
+	end
+	local fileContent
+	local successRead = pcall(function() fileContent = readfile(targetFilePath) end)
+
+	local data = {
+		["CustomEmotes"] = {},
+		["CustomBundles"] = {},
+		["DefaultAnims"] = {},
+		["ToolActionAnims"] = {},
+		["ToolIdleAnims"] = {}
+	}
+
+	if successRead and fileContent then
+		local successDecode, decoded = pcall(function() return HttpService:JSONDecode(fileContent) end)
+		if successDecode and decoded then 
+			data = decoded 
+		else
+			warn("[AnimId Detector]: Error in JSON structure in file. Please fix an error and try again.")
+			Notify({Title = "Error!", Text = "Error in JSON structure in file. Please fix an error and try again", Time = 3})
+			return
+		end
+	else
+		warn("[AnimId Detector]: File hasn't found. Creating a new one...")
+	end
+
+	--Find duplicates by name and auto-add numbers
+	local nameExists = true
+	local counter = 0
+	while nameExists do
+		nameExists = false
+		-- If not first iteration, collect a new name
+		if counter > 0 then
+			FinalName = BundleName .. tostring(counter)
+		end
+		for _, Bundle in ipairs(data["CustomBundles"]) do
+			if Bundle[1][1] == FinalName then
+				nameExists = true
+				counter = counter + 1
+				break
+			end
+		end
+	end
+	if counter > 0 then
+		print("[AnimId Detector]: There's already Bundle with this name, changing to: " .. FinalName)
+	end
+
+	local BundleInfo = {FinalName, BundleText, "Spec"}
+	table.insert(BundleTable, 1, BundleInfo)
+	print(BundleTable)
+
+	table.insert(data["CustomBundles"], BundleTable)
+
+	local FormatedText = FormatJSON(data)
+	local successWrite, errWrite = pcall(function()
+		writefile(targetFilePath, FormatedText)
+	end)
+
+	if successWrite then
+		print("[AnimId Detector]: Bundle '" ..FinalName.."' Successfully Added")
+		Notify({Title = "Saved new bundle!", Text = "Added bundle to file", Time = 3})
+	else
+		warn("[AnimId Detector]: An error occured while saving: " .. tostring(errWrite))
+		Notify({Title = "Error!", Text = "An error occured while saving. Check in Dev console to see details", Time = 3})
+	end
+end
+
 PlayableAnimSaveButton.MouseButton1Click:Connect(function()
-	if PausedValue == true then
+	if PausedValue then
 		Paused = "Pause"..PausedTextBox.Text
 	else
 		Paused = ""
 	end
-	if RunningValue == true then
+	if RunningValue then
 		Running = "Running"..RunningTextBox.Text
 	else
 		Running = ""
 	end
-	if IdleValue == true then
+	if IdleValue then
 		Idle = "Idle"
 	else
 		Idle = ""
@@ -2247,25 +3703,50 @@ ToolActionSaveButton.MouseButton1Click:Connect(function()
 	AddNewEmote("ToolActionAnim", ObjectNameBox.Text, TextNameBox.Text, ScrollFrameType, LayoutBox.Text, AnimIdBox.Text, FadeTimeBox.Text, AnimSpeedBox.Text, AnimType, Looped)
 end)
 
-local function DetectPlayingAnimations()
+AddBundleAnimButton.MouseButton1Click:Connect(function()
+	local MovementType = TypeMenu.OutText.Text
+	local FinalType = BFPriority..MovementType
+	if MovementType == "Running" then
+		if BFRunningMinTextBox.Text ~= "" and BFRunningMinTextBox.Text ~= "0" then
+			FinalType = FinalType..BFRunningMinTextBox.Text
+		end
+		if BFRunningMaxTextBox.Text ~= "" and BFRunningMaxTextBox.Text ~= "0" then
+			FinalType = FinalType.."Until"..BFRunningMaxTextBox.Text
+		end
+		if BFOnJump then
+			FinalType = FinalType.."OnJump"
+		end
+	end
+	AddNewBundleAnimation(TypeMenu.OutText.Text, BFObjectNameBox.Text, BFTextNameBox.Text, BFAnimIdBox.Text, BFAltAnimIdBox.Text, BFFadeTimeBox.Text, BFAnimSpeedBox.Text, FinalType, BFLooped)
+end)
+BundleClearButton.MouseButton1Click:Connect(function()
+	table.clear(BundleData)
+end)
+BundleSaveButton.MouseButton1Click:Connect(function()
+	AddNewBundle(BundleData, BFBundleName.Text, BFBundleText.Text)
+end)
+
+
+--Detecting Animations
+function DetectPlayingAnimations()
 	local Humanoid = nil
 	local Animator = nil
 
-	if Character:FindFirstChild("Humanoid") then
+	if Character.Parent ~= nil then
 		Humanoid = Character:FindFirstChild("Humanoid")
 		Animator = Humanoid:FindFirstChild("Animator")
 	else
+		Notify({Title = "Operation stopped!", Text = "Character was destroyed or moved to other file location", Time = 3})
 		CharStartButton.Image = "rbxassetid://8215093320"
 		CharOperationActive = false
 		return
 	end
 	local playingTracks = Animator:GetPlayingAnimationTracks()
-	CharFunctionActive = false
+	CharFunctionActive = true
 
 	for i, track in ipairs(playingTracks) do
 		local animationObject = track.Animation
 		if animationObject then
-
 			local IdNumberString = string.match(animationObject.AnimationId, "%d+") 
 			local SameResult = false
 
@@ -2280,20 +3761,19 @@ local function DetectPlayingAnimations()
 				AddResult(track.Name, IdNumberString, track.Priority.Name)
 				wait(0.05)
 			end
-
 		end
 	end
-	CharFunctionActive = true
+	CharFunctionActive = false
 end
 
-local function DetectAnimationObjects()
-	ObjectFunctionActive = false
-
+function DetectAnimationObjects()
+	ObjectFunctionActive = true
 	if ObjectModel == TargetAnimObjServices then
 		for _, service in ipairs(ObjectModel) do
 			for i, Object in ipairs(service:GetDescendants()) do
 				if Object:IsA("Animation") then
-
+					if not ObjectOperationActive then break end
+					
 					local IdNumberString = string.match(Object.AnimationId, "%d+") 
 					local SameResult = false
 
@@ -2311,14 +3791,14 @@ local function DetectAnimationObjects()
 						AddResult(Object.Name, IdNumberString, 0, Object:GetFullName())
 						wait(0.05)
 					end
-
 				end
 			end
 		end
 	else
 		for i, Object in ipairs(ObjectModel:GetDescendants()) do
-			if Object:IsA("Animation") or Object:IsA("AnimationClip") then
-
+			if Object:IsA("Animation") then
+				if not ObjectOperationActive then break end
+				
 				local IdNumberString = string.match(Object.AnimationId, "%d+") 
 				local SameResult = false
 
@@ -2333,19 +3813,18 @@ local function DetectAnimationObjects()
 					AddResult(Object.Name, IdNumberString, 0, Object:GetFullName())
 					wait(0.05)
 				end
-
 			end
 		end
 	end
-	ObjectFunctionActive = true
+	ObjectFunctionActive = false
 end
 
 task.spawn(function()
-	while true do
-		if CharOperationActive and 	CharFunctionActive then
+	while GUIActive do
+		if CharOperationActive and not CharFunctionActive then
 			DetectPlayingAnimations()
 		end
-		if ObjectOperationActive and ObjectFunctionActive then
+		if ObjectOperationActive and not ObjectFunctionActive then
 			DetectAnimationObjects()
 		end
 		wait(.1)
@@ -2357,9 +3836,10 @@ local targetServices = {
 	game:GetService("ReplicatedStorage"),
 	game:GetService("Players"),
 	game:GetService("StarterGui"),
+	game:GetService("StarterPack")
 }
 
-local function findObjectByName(name)
+function findObjectByName(name)
 	for _, service in ipairs(targetServices) do
 		for _, v in ipairs(service:GetDescendants()) do
 			if v.Name == name and v:IsA("Model") and v:FindFirstChild("Humanoid") then
@@ -2370,7 +3850,7 @@ local function findObjectByName(name)
 	return nil
 end
 
-local function findObjectByPath(pathString, IsObjectModel)
+function findObjectByPath(pathString, IsObjectModel)
 	local pathStringChanged = string.gsub(pathString, "^%s*(.-)%s*$", "%1")
 
 	local parts = {}
@@ -2389,23 +3869,19 @@ local function findObjectByPath(pathString, IsObjectModel)
 	for i = 2, #parts do
 		local nextName = parts[i]
 		local nextObject = currentObject:FindFirstChild(nextName)
-
 		if not nextObject and currentObject == game and (nextName == "workspace" or nextName == "Workspace") then
 			nextObject = game:GetService("Workspace")
 		end
-
 		if currentObject == game.Players and nextName == "LocalPlayer" then
 			nextObject = game.Players.LocalPlayer
 		end
-
 		if not nextObject then
-			warn("Can't find: '" .. nextName .. "' in " .. currentObject:GetFullName())
+			--warn("Can't find: '" .. nextName .. "' in " .. currentObject:GetFullName())
 			return nil
 		end
 
 		currentObject = nextObject
 	end
-
 
 	if currentObject:IsA("Model") and currentObject:FindFirstChild("Humanoid") then
 		return currentObject
@@ -2420,7 +3896,19 @@ CharStartButton.MouseButton1Click:connect(function()
 	CharOperationActive = not CharOperationActive
 	if CharOperationActive then
 		CharStartButton.Image = "rbxassetid://99514193135085"
-
+		
+		if UsePlayerValue then
+			if PlayerValue.OutText.Text == "None" then
+				Notify({Title = "Error!", Text = "Choose a player before starting", Time = 3})
+				CharOperationActive = false
+				CharStartButton.Image = "rbxassetid://8215093320"
+				return
+			end
+			Character = game.Players:FindFirstChild(PlayerValue.OutText.Text).Character
+			Notify({Title = "Started searching...", Text = "Searching for animations...", Time = 3})
+			return
+		end
+		
 		local pathInput = ModelValue.Text
 		if pathInput == "" then
 			Character = Player.Character or Player.CharacterAdded:Wait()
@@ -2432,8 +3920,14 @@ CharStartButton.MouseButton1Click:connect(function()
 		if foundObject then
 			Notify({Title = "Started searching...", Text = "Searching for animations...", Time = 3})
 			Character = foundObject
+			ErrorMark.Visible = false
+			ModelValue.UIStroke.Thickness = 1
+			ModelValue.UIStroke.Color = Color3.fromRGB(0, 0, 0)
 		else
 			Notify({Title = "Error!", Text = "Couldn't find Character you typed", Time = 3})
+			ErrorMark.Visible = true
+			ModelValue.UIStroke.Thickness = 2
+			ModelValue.UIStroke.Color = Color3.fromRGB(255, 0, 0)
 			CharOperationActive = false
 			CharStartButton.Image = "rbxassetid://8215093320"
 			return
@@ -2442,7 +3936,6 @@ CharStartButton.MouseButton1Click:connect(function()
 		CharStartButton.Image = "rbxassetid://8215093320"
 	end
 end)
-
 ObjectStartButton.MouseButton1Click:connect(function()
 	ObjectOperationActive = not ObjectOperationActive
 	if ObjectOperationActive then
@@ -2458,10 +3951,17 @@ ObjectStartButton.MouseButton1Click:connect(function()
 
 		if foundModelObject then
 			ObjectModel = foundModelObject
+			Notify({Title = "Started searching...", Text = "Searching for animations...", Time = 3})
+			ObjectErrorMark.Visible = false
+			ObjectModelValue.UIStroke.Thickness = 1
+			ObjectModelValue.UIStroke.Color = Color3.fromRGB(0, 0, 0)
 		else
 			Notify({Title = "Error!", Text = "Couldn't find Object/folder you typed", Time = 3})
 			ObjectOperationActive = false
 			ObjectStartButton.Image = "rbxassetid://8215093320"
+			ObjectErrorMark.Visible = true
+			ObjectModelValue.UIStroke.Thickness = 2
+			ObjectModelValue.UIStroke.Color = Color3.fromRGB(255, 0, 0)
 			return
 		end
 	else
@@ -2470,7 +3970,7 @@ ObjectStartButton.MouseButton1Click:connect(function()
 end)
 
 ExportButton.MouseButton1Click:connect(function()
-	if game:GetService("RunService"):IsStudio() then return function() error("Cannot run in Roblox Studio!") end end
+	if IsInStudio then return function() error("Cannot run in Roblox Studio!") end end
 	local Params = {
 		RepoURL = "https://raw.githubusercontent.com/luau/SynSaveInstance/main/",
 		SSI = "saveinstance",
@@ -2481,7 +3981,7 @@ ExportButton.MouseButton1Click:connect(function()
 		SafeMode = false, -- Kicks you before Saving, which prevents you from being detected in any game. Default: false
 		AntiIdle = true,
 		mode = "invalid",
-		FilePath = "AIDD Extracted"..game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name.."_Animations_"..os.date("%d-%m-%Y_%H-%M-%S"),
+		FilePath = "AIDD Extracted"..game:GetService("MarketplaceService"):GetProductInfoAsync(game.PlaceId).Name.."_Animations_"..os.date("%d-%m-%Y_%H-%M-%S"),
 		Object = game.CoreGui.AnimsFolder,
 	}
 	synsaveinstance(Options)

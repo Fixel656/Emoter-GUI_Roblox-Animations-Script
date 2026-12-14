@@ -1,3 +1,7 @@
+### V6 BETA 5 (V5.995):
+- Recoded Saving/Loading settings system
+- Fixed some bugs
+
 ### V6 BETA 4 (V5.994):
 - Changed logic of BundleAnimations data in files
 - *shrinked functions for adding data from files in script* (doesn't change anything for users)

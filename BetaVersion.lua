@@ -2,7 +2,7 @@
 DO NOT COPY AND CLAIM AS YOUR OWN, if you are using some of the script for your own, 
 credit is highly appreciated!]]
 
-ScriptVersion = 5.994
+ScriptVersion = 5.995
 IsBetaBuild = true
 LatestVersion = nil
 LatestBetaVersion = nil

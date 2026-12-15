@@ -50,6 +50,6 @@
 	"EmoteWheelEmotes": 
 		{"Emote1": "R6Wave", "Emote2": "SpecHappy", "Emote3": "SpecPowerBlast", "Emote4": "SpecBoppin", "Emote5": "SpecTPose", "Emote6": "SpecFlossDance", "Emote7": "SpecUnlock", "Emote8": "SpecParrot"},
 	"AdditionalData": {
-		
+		"Version": "1"
 	}
 }

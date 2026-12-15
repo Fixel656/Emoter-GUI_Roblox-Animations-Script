@@ -83,6 +83,6 @@
 	"EmoteWheelEmotes": 
 		{"Emote1": "SpecWave", "Emote2": "SpecPBJ", "Emote3": "SpecTenna", "Emote4": "SpecBoingBoing", "Emote5": "SpecGangnamStyle", "Emote6": "SpecGracefulRun", "Emote7": "SpecFrontSpin", "Emote8": "SpecShadowRun"},
 	"AdditionalData": {
-		"DefaultWalkSpeed": 24
+		"DefaultWalkSpeed": 24, "Version": 1
 	}
 }

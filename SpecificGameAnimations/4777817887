@@ -61,6 +61,6 @@
 	"EmoteWheelEmotes": 
 		{"Emote1": "SpecTakeTheL", "Emote2": "SpecSwordFly", "Emote3": "SpecVictoryLap", "Emote4": "SpecSideStepper", "Emote5": "SpecSitting", "Emote6": "SpecRussianKick", "Emote7": "SpecGreatSwordIdle", "Emote8": "SpecHaloWingsFly"},
 	"AdditionalData": {
-		"DefaultWalkSpeed": 36
+		"DefaultWalkSpeed": 36, "Version": "1"
 	}
 }

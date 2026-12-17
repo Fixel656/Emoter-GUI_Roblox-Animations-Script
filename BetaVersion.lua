@@ -2,7 +2,7 @@
 DO NOT COPY AND CLAIM AS YOUR OWN, if you are using some of the script for your own, 
 credit is highly appreciated!]]
 
-ScriptVersion = 5.995
+ScriptVersion = 5.996
 IsBetaBuild = true
 LatestVersion = nil
 LatestBetaVersion = nil
@@ -27,7 +27,7 @@ LaunchedTimes = 0
 TotalTimeUsed = 0 --Unused for now, i'm not even sure i can make this feature working right
 ChkValues = {NewBetaNotice = false} --Deprecated for now
 
-Cfg = {
+local Cfg = {
 	AnimPreviewEnabled = true, 
 	DebugInfoEnabled = false, 
 	AnalyticsEnabled = true, 
@@ -36,7 +36,7 @@ Cfg = {
 	TopMost = false, 
 	LaunchBetaBuild = false, 
 	SpecCategoryOnLaunch = true,
-	
+
 	ToolAnimHighPriorEnabled = true, 
 	ToolIdleAnimHighPriorEnabled = false, 
 	ToolActionAnimHighPriorEnabled = true, 
@@ -45,7 +45,7 @@ Cfg = {
 	BundleAnimSwitchModeEnabled = true, 
 	AnimSmoothFadeEnabled = true, 
 	HigherPriorityEnabled = false, 
-	
+
 	IdleTypeEnabled = true, 
 	RunningTypeEnabled = true, 
 	RunningTypeStopStandingEnabled = true, 
@@ -53,26 +53,26 @@ Cfg = {
 	RunningTypeMinSpeedEnabled = true, 
 	RunningTypeStopJumpingEnabled = true, 
 	RunningTypeStopClimbingEnabled = true, 
-	
+
 	Theme = "LightPurple", 
 	UIGradientEnabled = true, 
 	UICornerEnabled = true, 
-	XSize = 460, 
+	XSize = 462, 
 	YSize = 285, 
 	DragDelay = 0.1, 
-	
+
 	LoadGithubSGAEnabled = true, 
 	LoadGithubCustomAnimsEnabled = true, 
 	LoadLocalSGAEnabled = true, 
 	LoadLocalCustomAnimsEnabled = true, 
-	
+
 	HotkeysEnabled = true
 }
 
-Hotkeys = {
+local Hotkeys = {
 	DoubleHotkey = "LeftControl", --A secondary key for activating a DoubleHotkey
 	EmoteWheelHotkey = "Comma", --Not affected by "Hotkeys Enabled" setting
-	 
+
 	CloseHotkey = "T", 
 	SettingsHotkey = "Y", 
 	SearchHotkey = "DoubleH",
@@ -276,7 +276,7 @@ function Notify(data)
 		UIStroke2.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		UIStroke2.Transparency = 0.9
 		UIStroke2.Parent = Choice2
-		
+
 		AddUIListLayout(Buttons, {Padding = 2, FillDirection = "Horizontal", SortOrder = "LayoutOrder", HorizontalAlignment = "Center", HorizontalFlex = "Fill"})
 		AddUIListLayout(Notification, {Padding = 2, HorizontalAlignment = "Center", VerticalAlignment = "Bottom", SortOrder = "LayoutOrder"})
 
@@ -515,7 +515,7 @@ function LoadData()
 		if isfile(ConfigFile) then
 			local rawData = readfile(ConfigFile)
 			local DecodedSettings = HttpService:JSONDecode(rawData)
-			
+
 			if DecodedSettings.ConfSettings ~= nil then
 				for Name, Data in pairs(DecodedSettings.ConfSettings) do
 					if Cfg[Name] ~= nil then
@@ -527,7 +527,7 @@ function LoadData()
 						Hotkeys[Name] = Data
 					end
 				end
-				
+
 			elseif DecodedSettings.ConfSettings == nil then -- For Versions below 5.994
 				Notify({Title = "Saved settings Warning!", Text = "Some unimportant settings won't load as Loading/Saving system was recoded for optimisation. Please go to Settings and save"})
 				Cfg.AnimPreviewEnabled = DecodedSettings.ConfAnimPreviewEnabled
@@ -688,24 +688,24 @@ EmoteWheelEmotes = {Emote1 = nil, Emote2 = nil, Emote3 = nil, Emote4 = nil, Emot
 
 
 --GUI stuff and tables (Moved most of locales here because of that stupid 200 locales limit in a single function)
-DefaultAnimsNameList=nil ToolIdleAnimsList=nil ToolActionAnimsList=nil Emoter=nil MainFrame=nil HoverTextContainer=nil
-ViewportFrame=nil SideFrame=nil SideFrameTitle=nil OpenGUI=nil SFDestroyGUI=nil
-GuiTopFrame=nil DestroyGUI=nil CloseGUI=nil Title=nil GuiBottomFrame=nil
-SpeedFrame=nil CurAnimInfoTitle=nil OptionsButton=nil
-DefaultScrollingFrame=nil ScrollingFrameR6=nil ScrollingFrameR15=nil ScrollingFrameSpecific=nil ScrollingFrameBundles=nil ScrollingFramesList=nil
-OptionsFrame=nil StopAnimsEvent=nil SwitchBundleAnimsEvent=nil PauseAnimsButton=nil PauseAnimsOption=nil StopDefAnimsButton=nil
-PauseAnimateButton=nil SitButton=nil ReversePlayButton=nil EmoteWheelButton=nil SearchFrame=nil
-SearchButton=nil SearchBox=nil BackButton=nil CustomAnimFrame=nil CustomAnimButton=nil
-IdBox=nil CustomAnimBackButton=nil AddTempAnimButton=nil
-DefaultSection=nil SpecGameSection=nil BundlesSection=nil
-EmoteWheel=nil EmoteWheelText=nil Emote1=nil Emote2=nil Emote3=nil Emote4=nil Emote5=nil Emote6=nil Emote7=nil Emote8=nil
-SettingsFrame=nil GuiName=nil AutorText=nil VersionText=nil
-SGSNotification=nil DataNotification=nil
-SettingsStuff=nil DragDelayOption=nil DragOptionText=nil DelayNumBox=nil
-ThemeOption=nil ThemeOptionText=nil PurpleThemeColor=nil OrangeThemeColor=nil YellowThemeColor=nil BlackThemeColor=nil
-HotkeysEditOption=nil HotkeysFrame=nil HotkeysStuff=nil HotkeyFrameName=nil
-MoreButtonsFrame=nil SaveSettingsButton=nil
-LaunchIdDetectorButton=nil ResetButton=nil GithubLinkButton=nil
+local DefaultAnimsNameList, ToolIdleAnimsList, ToolActionAnimsList, Emoter, MainFrame, HoverTextContainer
+local ViewportFrame, SideFrame, SideFrameTitle, OpenGUI, SFDestroyGUI
+local GuiTopFrame, DestroyGUI, CloseGUI, Title, GuiBottomFrame
+local SpeedFrame, CurAnimInfoTitle, OptionsButton
+local DefaultScrollingFrame, ScrollingFrameR6, ScrollingFrameR15, ScrollingFrameSpecific, ScrollingFrameBundles, ScrollingFramesList
+local OptionsFrame, StopAnimsEvent, SwitchBundleAnimsEvent, PauseAnimsButton, PauseAnimsOption, StopDefAnimsButton
+local PauseAnimateButton, SitButton, ReversePlayButton, EmoteWheelButton, SearchFrame
+local SearchButton, SearchBox, BackButton, CustomAnimFrame, CustomAnimButton
+local IdBox, CustomAnimBackButton, AddTempAnimButton
+local DefaultSection, SpecGameSection, BundlesSection
+local EmoteWheel, EmoteWheelText, Emote1, Emote2, Emote3, Emote4, Emote5, Emote6, Emote7, Emote8
+local SettingsFrame, GuiName, AutorText, VersionText
+local SGSNotification, DataNotification
+local SettingsStuff, DragDelayOption, DragOptionText, DelayNumBox
+local ThemeOption, ThemeOptionText, PurpleThemeColor, OrangeThemeColor, YellowThemeColor, BlackThemeColor
+local HotkeysEditOption, HotkeysFrame, HotkeysStuff, HotkeyFrameName
+local MoreButtonsFrame, SaveSettingsButton
+local LaunchIdDetectorButton, ResetButton, GithubLinkButton
 
 warn("--- Script by Fixel, based on Energize GUI by illremember. Do not copy and do not claim as your own! ---")
 print("Script version: "..ScriptVersion)
@@ -995,7 +995,7 @@ function CreateGui()
 		end)
 	end
 	--Moved AddVPF() function to end of the function for character to have more time to load	
-	
+
 	local function AddHTC()
 		HoverTextContainer.Parent = Emoter
 		HoverTextContainer.ZIndex = 1001
@@ -1004,7 +1004,7 @@ function CreateGui()
 		HoverTextContainer.Name = "HoversContainer"
 
 		AddUIListLayout(HoverTextContainer, {Padding = 3, FillDirection = "Horizontal", SortOrder = "LayoutOrder", Wraps = true})
-		
+
 		local mouse = Player:GetMouse()
 		mouse.Move:connect(function()
 			HoverTextContainer.Position = UDim2.new(0, mouse.X, 0, mouse.Y + 85)
@@ -1012,65 +1012,87 @@ function CreateGui()
 	end
 	AddHTC()
 	local function AddHoverText(Object, Text, Hotkey)
-		local TextLabel = nil
+		local Mouse = Player:GetMouse()
+		local HoverObject = nil
 		Object.MouseEnter:connect(function()
 			if IsDragging then return end
-			TextLabel = Instance.new("TextLabel")
-			TextLabel.Parent = Emoter
-			TextLabel.Visible = false
-			TextLabel.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-			--TextLabel.BackgroundTransparency = 1
-			TextLabel.AutomaticSize = Enum.AutomaticSize.XY
-			TextLabel.Size = UDim2.new(0, 5, 0, 17)
-			TextLabel.BorderColor3 = Color3.fromRGB(0, 0, 0)
-			TextLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
-			--TextLabel.TextTransparency = 1
-			TextLabel.TextSize = 17
-			TextLabel.TextWrapped = true
-			TextLabel.Font = Enum.Font.SourceSans
-			TextLabel.TextXAlignment = Enum.TextXAlignment.Left
-			TextLabel.RichText = true
+			if typeof(Text) ~= "table" then
+				HoverObject = Instance.new("TextLabel")
+				HoverObject.Parent = Emoter
+				HoverObject.Visible = false
+				HoverObject.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+				--HoverObject.BackgroundTransparency = 1
+				HoverObject.AutomaticSize = Enum.AutomaticSize.XY
+				HoverObject.Size = UDim2.new(0, 5, 0, 17)
+				HoverObject.BorderColor3 = Color3.fromRGB(0, 0, 0)
+				HoverObject.TextColor3 = Color3.fromRGB(0, 0, 0)
+				--HoverObject.TextTransparency = 1
+				HoverObject.TextSize = 17
+				HoverObject.TextWrapped = true
+				HoverObject.Font = Enum.Font.SourceSans
+				HoverObject.TextXAlignment = Enum.TextXAlignment.Left
+				HoverObject.RichText = true
 
-			if Text.Value then
-				TextLabel.Text = Text.Value
-			elseif Hotkey ~= nil and Hotkeys[Hotkey] ~= "" then
-				if Hotkeys[Hotkey]:find("Double") then
-					TextLabel.Text = Text.." ["..Hotkeys.DoubleHotkey.." + "..Hotkeys[Hotkey]:gsub("Double", "").."]"
+				if Text.Value then
+					HoverObject.Text = Text.Value
+				elseif Hotkey ~= nil and Hotkeys[Hotkey] ~= "" then
+					if Hotkeys[Hotkey]:find("Double") then
+						HoverObject.Text = Text.." ["..Hotkeys.DoubleHotkey.." + "..Hotkeys[Hotkey]:gsub("Double", "").."]"
+					else
+						HoverObject.Text = Text.." ["..Hotkeys[Hotkey].."]"
+					end
 				else
-					TextLabel.Text = Text.." ["..Hotkeys[Hotkey].."]"
+					HoverObject.Text = Text
 				end
+
+				local UIPadding = Instance.new("UIPadding")
+				UIPadding.PaddingLeft = UDim.new(0, 2)
+				UIPadding.PaddingRight = UDim.new(0, 2)
+				UIPadding.PaddingBottom = UDim.new(0, 2)
+				UIPadding.Parent = HoverObject
+				local UISizeConstraint = Instance.new("UISizeConstraint")
+				UISizeConstraint.Parent = HoverObject
+				UISizeConstraint.MaxSize = Vector2.new(400, 3000)
+
+				HoverObject.Size = UDim2.new(0, HoverObject.AbsoluteSize.X, 0, HoverObject.AbsoluteSize.Y)
+				HoverObject.AutomaticSize = Enum.AutomaticSize.None
+				UISizeConstraint:Destroy()
+				HoverObject.Parent = HoverTextContainer
 			else
-				TextLabel.Text = Text
+				HoverObject = Instance.new("ImageLabel")
+				HoverObject.Parent = Emoter
+				HoverObject.Visible = false
+				HoverObject.BackgroundTransparency = 1
+				HoverObject.ScaleType = Enum.ScaleType.Fit
+				HoverObject.Image = Text[1]
+				HoverObject.Size = Text[2]
+
+				HoverObject.Position = UDim2.new(0, Mouse.X + 10, 0, Mouse.Y + 80)
+				Mouse.Move:connect(function()
+					HoverObject.Position = UDim2.new(0, Mouse.X + 10, 0, Mouse.Y + 80)
+				end)
+
+				if Object:FindFirstChildOfClass("UIDragDetector") then
+					Object:FindFirstChildOfClass("UIDragDetector").DragStart:Connect(function()
+						if HoverObject == nil then return end
+						HoverObject:Destroy()
+					end)
+				end
 			end
-
-			local UIPadding = Instance.new("UIPadding")
-			UIPadding.PaddingLeft = UDim.new(0, 2)
-			UIPadding.PaddingRight = UDim.new(0, 2)
-			UIPadding.PaddingBottom = UDim.new(0, 2)
-			UIPadding.Parent = TextLabel
-
-			local UISizeConstraint = Instance.new("UISizeConstraint")
-			UISizeConstraint.Parent = TextLabel
-			UISizeConstraint.MaxSize = Vector2.new(400, 3000)
-			
-			TextLabel.Size = UDim2.new(0, TextLabel.AbsoluteSize.X, 0, TextLabel.AbsoluteSize.Y)
-			TextLabel.AutomaticSize = Enum.AutomaticSize.None
-			UISizeConstraint:Destroy()
-			TextLabel.Parent = HoverTextContainer
-
-			TextLabel.Visible = true
-			--game.TweenService:Create(TextLabel, TweenInfo.new(.06), {BackgroundTransparency = 0}):Play() --Deprecated because now it makes visual glitches when moving quickly between objects
-			--game.TweenService:Create(TextLabel, TweenInfo.new(.06), {TextTransparency = 0}):Play()
+			HoverObject.Visible = true
 		end)
+		--[[Mouse.Move:Connect(function()
+			if HoverObject == nil then return end
+			if IsDragging then
+				HoverObject:Destroy()
+			end
+		end)]]
 		Object.MouseLeave:connect(function()
-			if TextLabel == nil then return end
-			--game.TweenService:Create(TextLabel, TweenInfo.new(.06), {BackgroundTransparency = 1}):Play()
-			--game.TweenService:Create(TextLabel, TweenInfo.new(.06), {TextTransparency = 1}):Play()
-			--wait(.06)
-			TextLabel:Destroy()
+			if HoverObject == nil then return end
+			HoverObject:Destroy()
 		end)
 	end
-	
+
 	local function CreateDivideFrame(Title, LayoutOrder, Type)
 		local HasButton = false
 		if Type == "Spec" then
@@ -2799,13 +2821,13 @@ function CreateGui()
 		local UIPadding = Instance.new("UIPadding")
 		UIPadding.PaddingBottom = UDim.new(0, 2)
 		UIPadding.Parent = TextLabel
-		
+
 		if Cfg[Setting] then
 			CheckImage.Image = "rbxassetid://130396712201457"
 		else
 			CheckImage.Image = ""
 		end
-		
+
 		if Switchable then
 			OptionButton.MouseButton1Click:Connect(function()
 				Cfg[Setting] = not Cfg[Setting]
@@ -2816,7 +2838,7 @@ function CreateGui()
 				end
 			end)
 		end
-		
+
 		return OptionButton
 	end
 	local function SettingSwitch(Setting, Button)
@@ -2829,21 +2851,22 @@ function CreateGui()
 	end
 
 	local function AddHotkey(Hotkey, FrameName, Text, Function)
+		local TabledHotkey = Hotkeys[Hotkey]
 		local IsDoubleKey = false
-		local Key = Hotkeys[Hotkey]:gsub("Double", "")
-		if Hotkeys[Hotkey]:find("Double") then 
+		local Key = TabledHotkey:gsub("Double", "")
+		if TabledHotkey:find("Double") then 
 			IsDoubleKey = true 
 		end
 
 		local function FunctionHotkey(ActionName, InputState, InputObject)
 			if InputState.Name ~= "Begin" then return end
-			if Hotkeys[Hotkey]:find("Double") then
-				if not UserInputService:IsKeyDown(Enum.KeyCode[Hotkeys.DoubleHotkey]) then return Enum.ContextActionResult.Pass end
+			if TabledHotkey:find("Double") then
+				if not game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode[Hotkeys.DoubleHotkey]) then return Enum.ContextActionResult.Pass end
 			end	
 
 			Function()
 
-			if Hotkeys[Hotkey]:find("Double") then
+			if TabledHotkey:find("Double") then
 				return Enum.ContextActionResult.Sink
 			end
 			return Enum.ContextActionResult.Pass
@@ -2941,17 +2964,17 @@ function CreateGui()
 					DoubleButton.BorderColor3 = Color3.fromRGB(0, 174, 255)
 					DoubleButton.BorderSizePixel = 2
 					DoubleButton.TextColor3 = Color3.fromRGB(0, 0, 0)
-					Hotkeys[Hotkey] = "Double"..Key
+					TabledHotkey = "Double"..Key
 					BindHotkey()
 				else
 					DoubleButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
 					DoubleButton.BorderSizePixel = 1
 					DoubleButton.TextColor3 = Color3.fromRGB(129, 129, 129)
-					Hotkeys[Hotkey] = Key
+					TabledHotkey = Key
 					BindHotkey()
 				end
 			end
-			if Cfg.DebugInfoEnabled then print(Hotkeys[Hotkey]) end
+			if Cfg.DebugInfoEnabled then print(TabledHotkey) end
 		end)
 
 		UserInputService.InputBegan:Connect(function(input, gameProcessed)
@@ -2960,7 +2983,7 @@ function CreateGui()
 			if isListening then
 				if input.UserInputType == Enum.UserInputType.Keyboard then
 					if input.KeyCode.Name == "Backspace" or input.KeyCode.Name == "Enter" then
-						Hotkeys[Hotkey] = ""
+						TabledHotkey = ""
 						Key = ""
 						isListening = false
 						RebindButton.Text = ""
@@ -2973,14 +2996,14 @@ function CreateGui()
 					end
 					Key = tostring(input.KeyCode.Name)
 					if IsDoubleKey then
-						Hotkeys[Hotkey] = "Double"..tostring(input.KeyCode.Name)
+						TabledHotkey = "Double"..tostring(input.KeyCode.Name)
 					else
-						Hotkeys[Hotkey] = tostring(input.KeyCode.Name)
+						TabledHotkey = tostring(input.KeyCode.Name)
 					end
 					isListening = false
 					RebindButton.Text = Key
 					BindHotkey()
-					if Cfg.DebugInfoEnabled then print(Hotkeys[Hotkey]) end
+					if Cfg.DebugInfoEnabled then print(TabledHotkey) end
 				end
 				return
 			end
@@ -2991,6 +3014,9 @@ function CreateGui()
 		local DragToggle = nil
 		local DragStart = nil
 		local StartPos = nil
+
+		Trigger.DragStyle = Enum.UIDragDetectorDragStyle.Scriptable
+		Trigger.ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset
 
 		local function updateInput(Input)
 			local Delta = Input - DragStart
@@ -3012,6 +3038,132 @@ function CreateGui()
 				updateInput(input)
 			end
 		end)
+	end
+	local function ResizableFunction(Obj:GuiObject, Type, MinSize, GridSize)
+		local DraggerSize = 4
+		MinSize = MinSize or Vector2.new(180, 90)
+
+		local Resizer = Instance.new("Frame")
+		Resizer.BackgroundTransparency = 1
+		Resizer.ZIndex = 2
+		local Dragger = Instance.new("UIDragDetector")
+		Dragger.ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset
+		Dragger.DragStyle = Enum.UIDragDetectorDragStyle.Scriptable
+		Dragger.Parent = Resizer
+
+		if Type == "Y" then
+			Resizer.Name = "ResizeLineY"
+			Resizer.Size = UDim2.new(1, -DraggerSize, 0, DraggerSize)
+			Resizer.Position = UDim2.new(0, 0, 1, -DraggerSize+2)
+			Dragger.CursorIcon = "rbxassetid://118913416664267"
+			Dragger.ActivatedCursorIcon = "rbxassetid://118913416664267"
+			if not IsInStudio then
+				AddHoverText(Resizer, {"rbxassetid://118913416664267", UDim2.fromOffset(23,23)})
+			end
+		elseif Type == "X" then
+			Resizer.Name = "ResizeLineX"
+			Resizer.Size = UDim2.new(0, DraggerSize, 1, -DraggerSize)
+			Resizer.Position = UDim2.new(1, -DraggerSize+2, 0, 0)
+			Dragger.CursorIcon = "rbxassetid://98786435539948"
+			Dragger.ActivatedCursorIcon = "rbxassetid://98786435539948"
+			if not IsInStudio then
+				AddHoverText(Resizer, {"rbxassetid://98786435539948", UDim2.fromOffset(23,23)})
+			end
+		elseif Type == "XY" then
+			Resizer.Name = "ResizeLineXY"
+			Resizer.Size = UDim2.new(0, DraggerSize, 0, DraggerSize)
+			Resizer.Position = UDim2.new(1, -DraggerSize+2, 1, -DraggerSize+2)
+			Dragger.CursorIcon = "rbxassetid://123564644964383"
+			Dragger.ActivatedCursorIcon = "rbxassetid://123564644964383"
+			if not IsInStudio then
+				AddHoverText(Resizer, {"rbxassetid://123564644964383", UDim2.fromOffset(17,17)})
+			end
+		end
+
+		local StartDrag, startSize
+		Resizer.Parent = Obj
+
+		Dragger.DragStart:Connect(function(input)
+			IsDragging = true
+			if not StartDrag then
+				startSize = Obj.AbsoluteSize			
+				StartDrag = input
+			end
+		end)	
+		Dragger.DragContinue:Connect(function(input)
+			if StartDrag then		
+				local MousePos = Vector2.new(input.X, input.Y)
+				local MouseMoved = Vector2.new(MousePos.X - StartDrag.X, MousePos.Y - StartDrag.Y)
+				local FinalSize = startSize + MouseMoved
+
+				local SnappedX
+				local SnappedY
+				if GridSize then
+					if typeof(GridSize) == "table" then
+						if GridSize[1] ~= 0 then
+							SnappedX = math.round(FinalSize.X / GridSize[1]) * GridSize[1]
+							SnappedX = math.max(MinSize.X, SnappedX + 18) --Custom Made (18)
+						end
+						if GridSize[2] ~= 0 then
+							SnappedY = math.round(FinalSize.Y / GridSize[2]) * GridSize[2]
+							SnappedY = math.max(MinSize.Y, SnappedY)
+						end
+					else
+						SnappedX = math.round(FinalSize.X / GridSize) * GridSize
+						SnappedX = math.max(MinSize.X, SnappedX + 18) --Custom Made (18)
+						SnappedY = math.round(FinalSize.Y / GridSize) * GridSize
+						SnappedY = math.max(MinSize.Y, SnappedY)
+					end
+				end
+
+				local OrigY = startSize.Y
+				local FinalSizeY = math.max(MinSize.Y, FinalSize.Y)
+				local OrigX = startSize.X
+				local FinalSizeX = math.max(MinSize.X, FinalSize.X)
+
+				if Type == "Y" then
+					if GridSize then
+						Cfg.YSize = SnappedY
+						Obj.Size = UDim2.fromOffset(OrigX, SnappedY)
+					else
+						Cfg.YSize = FinalSizeY
+						Obj.Size = UDim2.fromOffset(OrigX, FinalSizeY)
+					end
+				elseif Type == "X" then
+					if GridSize then
+						Cfg.XSize = SnappedX
+						Obj.Size = UDim2.fromOffset(SnappedX, OrigY)
+					else
+						Cfg.XSize = FinalSizeX
+						Obj.Size = UDim2.fromOffset(FinalSizeX, OrigY)
+					end
+				elseif Type == "XY" then
+					if GridSize then
+						if GridSize[1] ~= 0 and GridSize[2] == 0 then
+							Cfg.XSize = SnappedX
+							Cfg.YSize = FinalSizeY
+							Obj.Size = UDim2.fromOffset(SnappedX, FinalSizeY)
+						elseif GridSize[1] == 0 and GridSize[2] ~= 0 then
+							Cfg.XSize = FinalSizeX
+							Cfg.YSize = SnappedY
+							Obj.Size = UDim2.fromOffset(FinalSizeX, SnappedY)
+						elseif GridSize[1] ~= 0 and GridSize[2] ~= 0 then
+							Cfg.XSize = SnappedX
+							Cfg.YSize = SnappedY
+							Obj.Size = UDim2.fromOffset(SnappedX, SnappedY)
+						end
+					else
+						Cfg.XSize = FinalSizeX
+						Cfg.YSize = FinalSizeY
+						Obj.Size = UDim2.fromOffset(FinalSizeX, FinalSizeY)
+					end
+				end
+			end
+		end)
+		Dragger.DragEnd:Connect(function()
+			IsDragging = false
+			StartDrag = nil
+		end)	
 	end
 
 	-- Creating Objects
@@ -3097,6 +3249,9 @@ function CreateGui()
 	MainFrame.BackgroundTransparency = 1
 	MainFrame.Size = UDim2.new(0, Cfg.XSize, 0, Cfg.YSize)
 	MainFrame.Position = UDim2.new(0, 10, 0, 70)
+	ResizableFunction(MainFrame, "Y", Vector2.new(240, 224))
+	ResizableFunction(MainFrame, "X", Vector2.new(240, 224), 111)
+	ResizableFunction(MainFrame, "XY", Vector2.new(240, 224), {111, 0})
 
 	-- GuiTopFrame
 	GuiTopFrame.Name = "GuiTopFrame"
@@ -3158,8 +3313,6 @@ function CreateGui()
 
 	local UIDragDetectorGuiTopFrame = Instance.new("UIDragDetector")
 	UIDragDetectorGuiTopFrame.Parent = GuiTopFrame
-	UIDragDetectorGuiTopFrame.DragStyle = Enum.UIDragDetectorDragStyle.Scriptable
-	UIDragDetectorGuiTopFrame.ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset
 	DraggingFunction(UIDragDetectorGuiTopFrame, MainFrame)
 
 	-- GuiBottomFrame
@@ -3446,7 +3599,7 @@ function CreateGui()
 	BackButton.ImageColor3 = UiButColor
 	BackButton.Parent = SearchFrame
 	AddHoverText(BackButton, "Hide")
-	
+
 	local SFUIListLayout = AddUIListLayout(SearchFrame, {FillDirection = "Horizontal", HorizontalAlignment = "Right", VerticalAlignment = "Center", SortOrder = "LayoutOrder", Padding = 1})
 
 
@@ -3506,7 +3659,7 @@ function CreateGui()
 	CustomAnimBackButton.Image = "rbxassetid://2418687610"
 	CustomAnimBackButton.Parent = CustomAnimFrame
 	AddHoverText(CustomAnimBackButton, "Hide")
-	
+
 	local CAFUIListLayout = AddUIListLayout(CustomAnimFrame, {FillDirection = "Horizontal", HorizontalAlignment = "Right", VerticalAlignment = "Center", SortOrder = "LayoutOrder", Padding = 1})
 
 	AddTempAnimButton.Name = "PlayAnimButton"
@@ -3782,117 +3935,6 @@ function CreateGui()
 	BlackThemeColor.Text = ""
 	BlackThemeColor.Parent = ThemeOption
 	AddHoverText(BlackThemeColor, "Black theme")
-
-	local YSizeOption = Instance.new("Frame")
-	YSizeOption.Parent = SettingsStuff
-	YSizeOption.Name = "YSizeOptionOption"
-	YSizeOption.Size = UDim2.new(1, 0, 0, 25)
-	YSizeOption.LayoutOrder = 3
-	YSizeOption.BackgroundTransparency = 1
-	AddUIListLayout(YSizeOption, {FillDirection = "Horizontal", Padding = 5, SortOrder = "LayoutOrder", VerticalAlignment = "Center", })
-
-	local YSizeOptionText = Instance.new("TextLabel")
-	YSizeOptionText.Name = "YSizeOptionText"
-	YSizeOptionText.Size = UDim2.new(0, 94, 0, 25)
-	YSizeOptionText.BackgroundTransparency = 1
-	YSizeOptionText.TextSize = 14
-	YSizeOptionText.TextColor3 = UiButColor
-	YSizeOptionText.Text = "Vertical size"
-	YSizeOptionText.Font = Enum.Font.SourceSans
-	YSizeOptionText.TextXAlignment = Enum.TextXAlignment.Left
-	YSizeOptionText.Parent = YSizeOption
-
-	local UIPadding = Instance.new("UIPadding")
-	UIPadding.PaddingBottom = UDim.new(0, 2)
-	UIPadding.Parent = YSizeOptionText
-
-	local X05YSize = Instance.new("TextButton")
-	X05YSize.Name = "X05YSize"
-	X05YSize.Size = UDim2.new(0, 25, 0, 15)
-	X05YSize.BorderColor3 = Color3.fromRGB(0, 0, 0)
-	X05YSize.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	X05YSize.Text = "0.5x"
-	X05YSize.Parent = YSizeOption
-
-	local X1YSize = Instance.new("TextButton")
-	X1YSize.Name = "X1YSize"
-	X1YSize.Size = UDim2.new(0, 20, 0, 15)
-	X1YSize.BorderColor3 = Color3.fromRGB(0, 0, 0)
-	X1YSize.Position = UDim2.new(0.5861111, 0, 0.2, 0)
-	X1YSize.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	X1YSize.Text = "1x"
-	X1YSize.Parent = YSizeOption
-
-	local X15YSize = Instance.new("TextButton")
-	X15YSize.Name = "X15YSize"
-	X15YSize.Size = UDim2.new(0, 25, 0, 15)
-	X15YSize.BorderColor3 = Color3.fromRGB(0, 0, 0)
-	X15YSize.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	X15YSize.Text = "1.5x"
-	X15YSize.Parent = YSizeOption
-
-	local X2YSize = Instance.new("TextButton")
-	X2YSize.Name = "X2YSize"
-	X2YSize.Size = UDim2.new(0, 20, 0, 15)
-	X2YSize.BorderColor3 = Color3.fromRGB(0, 0, 0)
-	X2YSize.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	X2YSize.Text = "2x"
-	X2YSize.Parent = YSizeOption
-
-	local XSizeOption = Instance.new("Frame")
-	XSizeOption.Parent = SettingsStuff
-	XSizeOption.Name = "XSizeOption"
-	XSizeOption.Size = UDim2.new(1, 0, 0, 25)
-	XSizeOption.LayoutOrder = 3
-	XSizeOption.BackgroundTransparency = 1
-	AddUIListLayout(XSizeOption, {FillDirection = "Horizontal", Padding = 5, SortOrder = "LayoutOrder", VerticalAlignment = "Center"})
-
-	local XSizeOptionText = Instance.new("TextLabel")
-	XSizeOptionText.Name = "XSizeOptionText"
-	XSizeOptionText.Size = UDim2.new(0, 104, 0, 25)
-	XSizeOptionText.BackgroundTransparency = 1
-	XSizeOptionText.TextSize = 14
-	XSizeOptionText.TextColor3 = UiButColor
-	XSizeOptionText.Text = "Horizontal size"
-	XSizeOptionText.Font = Enum.Font.SourceSans
-	XSizeOptionText.TextXAlignment = Enum.TextXAlignment.Left
-	XSizeOptionText.Parent = XSizeOption
-
-	local UIPadding = Instance.new("UIPadding")
-	UIPadding.PaddingBottom = UDim.new(0, 2)
-	UIPadding.Parent = XSizeOptionText
-
-	local X2Size = Instance.new("TextButton")
-	X2Size.Name = "X2Sixe"
-	X2Size.Size = UDim2.new(0, 20, 0, 15)
-	X2Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
-	X2Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	X2Size.Text = "2x"
-	X2Size.Parent = XSizeOption
-
-	local X3Size = Instance.new("TextButton")
-	X3Size.Name = "X3Size"
-	X3Size.Size = UDim2.new(0, 20, 0, 15)
-	X3Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
-	X3Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	X3Size.Text = "3x"
-	X3Size.Parent = XSizeOption
-
-	local X4Size = Instance.new("TextButton")
-	X4Size.Name = "X4Size"
-	X4Size.Size = UDim2.new(0, 20, 0, 15)
-	X4Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
-	X4Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	X4Size.Text = "4x"
-	X4Size.Parent = XSizeOption
-
-	local X5Size = Instance.new("TextButton")
-	X5Size.Name = "X5Size"
-	X5Size.Size = UDim2.new(0, 20, 0, 15)
-	X5Size.BorderColor3 = Color3.fromRGB(0, 0, 0)
-	X5Size.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	X5Size.Text = "5x"
-	X5Size.Parent = XSizeOption
 
 	AddSetting("AnimPreviewEnabled", "PreviewOption", "Enable Animation Preview", 0)
 	AddSetting("DebugInfoEnabled", "DebugInfoOption", "Show Debug information", 0, true)
@@ -4192,8 +4234,8 @@ function CreateGui()
 	Emote8.TextScaled = true
 	Emote8.ZIndex = 100
 	Emote8.Parent = EmoteWheel
-	
-	
+
+
 	--Functions
 	--Hotkey Functions
 	LoadingState = "Loading Hotkeys"
@@ -4330,6 +4372,27 @@ function CreateGui()
 		SideFrameTitle.Text = "Emoter GUI (R6)"
 	end
 
+	MainFrame:GetPropertyChangedSignal("Size"):Connect(function()
+		if MainFrame.AbsoluteSize.X < 460 then
+			ValueText.Visible = false
+			if MainFrame.AbsoluteSize.X < 350 then
+				if RigType == "R15" then
+					Title.Text = "Emoter R15"
+				else
+					Title.Text = "Emoter R6"
+				end
+			elseif MainFrame.AbsoluteSize.X >= 350 then
+				if RigType == "R15" then
+					Title.Text = "Emoter GUI (R15)"
+				else
+					Title.Text = "Emoter GUI (R6)"
+				end
+			end
+		elseif MainFrame.AbsoluteSize.X >= 460 then
+			ValueText.Visible = true
+		end
+	end)
+
 	task.spawn(function() --Making SideFrame half-transparent after 7 seconds
 		while GuiActive and not GuiRestarted do
 			SFHideTimeCount = SFHideTimeCount + 1
@@ -4422,7 +4485,7 @@ function CreateGui()
 						animtrack.Priority = Enum.AnimationPriority.Idle
 						animtrack:AdjustWeight(1)
 					elseif (table.find(ToolActionAnimsList, animtrack.Name) or table.find(ToolActionAnimsList, IdNumberString)) and animtrack.Name ~= "AAnimation" then
-						  --Decided to disable it for Action animations as it can cause some priority issues with some of them
+						--Decided to disable it for Action animations as it can cause some priority issues with some of them
 						--animtrack.Priority = Enum.AnimationPriority.Action
 						--animtrack:AdjustWeight(1)
 					end
@@ -4655,7 +4718,7 @@ function CreateGui()
 			PauseAnimsButton.BackgroundColor3 = ButtonCol
 		end
 	end)
-	
+
 	local function PauseAnimateFunction()
 		PauseAnimateOption = not PauseAnimateOption
 		local _, AnimHandler = pcall(function()
@@ -4681,7 +4744,7 @@ function CreateGui()
 		PauseAnimateOption = false
 		PauseAnimateFunction()
 	end
-	
+
 	local function StopDefaultAnimsFunction()
 		StopDefAnimsOption = not StopDefAnimsOption
 		local _, AnimHandler = pcall(function()
@@ -4772,10 +4835,10 @@ function CreateGui()
 			ViewportFrame.Visible = false
 		end
 	end)
-	
+
 	local DebugInfoButton = SettingsStuff.DebugInfoOption
 	AddHoverText(DebugInfoButton, "Show debug information in Developer console (Animation data and other things)")
-	
+
 	local AnalyticsButton = SettingsStuff.AnalyticsOption
 	AddHoverText(AnalyticsButton, "<b>DISCLAIMER</b>: these analytics are made only to see NUMBER of people using my script. I don't save or even share any personal data, UserId, Username and any other data. <b>IF</b> you let AnalyticsEnabled setting enabled you will get rid of one bug where specific settings couldn't load on first script execution")
 
@@ -4787,7 +4850,7 @@ function CreateGui()
 
 	local TopMostButton = SettingsStuff.TopMostOption
 	AddHoverText(TopMostButton, "When enabled, GUI will stay on top of <b>ALL</b> other windows and GUIs")
-	
+
 	TopMostButton.MouseButton1Click:Connect(function()
 		SettingSwitch("TopMost", TopMostButton)
 		if Cfg.TopMost then
@@ -4796,13 +4859,13 @@ function CreateGui()
 			Emoter.DisplayOrder = -1
 		end
 	end)
-	
+
 	local LaunchBetaBuildButton = SettingsStuff.LaunchBetaBuildOption
 	AddHoverText(LaunchBetaBuildButton, "Launch Beta Version of Emoter GUI instead of stable version. <b>WARNING!</b> It is highly reccomended to backup any settings and other data from your <b>workspace/EmoterData</b> folder located on your device before using beta version!\nP.S.: Beta version won't launch if stable one is higher")
 	LaunchBetaBuildButton.MouseButton1Click:Connect(function()
 		Notify({Title = "Changed BETA setting", Text = "Please, Destroy Emoter and Launch it again from your executor to change version"})
 	end)
-	
+
 	local SpecCategoryOnLaunchButton = SettingsStuff.SpecCategoryOnLaunchOption
 	AddHoverText(SpecCategoryOnLaunchButton, "Every time you launch script, it will open Specific Game Animations category (if available)")
 
@@ -4823,7 +4886,7 @@ function CreateGui()
 		end
 		ToolAnimPriorityCheck()
 	end)
-	
+
 	local ToolActionAnimPriorityButton = SettingsStuff.ToolActionPriorityOption
 	AddHoverText(ToolActionAnimPriorityButton, "Makes tool <b>Action</b> or other <b>Action</b> animations play even when your animations are playing (like white list). Doesn't work for ALL games and need to be configured. More information in my <b>Github</b>")
 	ToolActionAnimPriorityButton.MouseButton1Click:Connect(function()
@@ -4874,16 +4937,16 @@ function CreateGui()
 
 	local IdleTypeOptionButton = SettingsStuff.IdleTypeOption
 	AddHoverText(IdleTypeOptionButton, "Enables 'Idle' function of most of <b>idle-like</b> animations. With this function animation is playing only when your character isn't moving")
-	
+
 	local RunningTypeOptionButton = SettingsStuff.RunningTypeOption
 	AddHoverText(RunningTypeOptionButton, "Enables 'Running' function of most of <b>running-like</b> animations. With this function animation speed is changing depending on the character's speed, and the animations themselves stop when your character stops")
 
 	local RunningTypeStopStandingOptionButton = SettingsStuff.RunningTypeStopStandingOption
 	AddHoverText(RunningTypeStopStandingOptionButton, "Stop 'Running' animation when your character is <b>not moving (standing)</b> and play it again when your character is running")
-	
+
 	local RunningTypeCharSpeedOptionButton = SettingsStuff.RunningTypeCharSpeedOption
 	AddHoverText(RunningTypeCharSpeedOptionButton, "Change 'Running' animation speed depending on your character's speed")
-	
+
 	local RunningTypeMinSpeedOption = SettingsStuff.RunningTypeMinSpeedOption
 	AddHoverText(RunningTypeMinSpeedOption, "Some animations uses Value for 'Running' type, like some <b>sprinting</b> animations. This Value is minimum WalkSpeed of your character needed for animation to play it. If your character's WalkSpeed is less than this minimum, animation won't play")
 
@@ -4919,92 +4982,6 @@ function CreateGui()
 
 	local UIGradientOptionButton = SettingsStuff.UIGradientOption
 	AddHoverText(UIGradientOptionButton, "Enables gradient in GUI")
-
-	X05YSize.MouseButton1Click:Connect(function()
-		Cfg.YSize = 209
-		MainFrame.Size = UDim2.new(0, Cfg.XSize, 0, Cfg.YSize)
-		ScrollingFrameR6.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameR15.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameSpecific.Size = UDim2.new(1, 0, 1, -69)
-	end)
-	X1YSize.MouseButton1Click:Connect(function()
-		Cfg.YSize = 285
-		MainFrame.Size = UDim2.new(0, Cfg.XSize, 0, Cfg.YSize)
-		ScrollingFrameR6.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameR15.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameSpecific.Size = UDim2.new(1, 0, 1, -69)
-	end)
-	X15YSize.MouseButton1Click:Connect(function()
-		Cfg.YSize = 450
-		MainFrame.Size = UDim2.new(0, Cfg.XSize, 0, Cfg.YSize)
-		ScrollingFrameR6.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameR15.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameSpecific.Size = UDim2.new(1, 0, 1, -69)
-	end)
-	X2YSize.MouseButton1Click:Connect(function()
-		Cfg.YSize = 660
-		MainFrame.Size = UDim2.new(0, Cfg.XSize, 0, Cfg.YSize)
-		ScrollingFrameR6.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameR15.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameSpecific.Size = UDim2.new(1, 0, 1, -69)
-	end)
-
-	X2Size.MouseButton1Click:Connect(function()
-		Cfg.XSize = 240
-		MainFrame.Size = UDim2.new(0, Cfg.XSize, 0, Cfg.YSize)
-		ScrollingFrameR6.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameR15.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameSpecific.Size = UDim2.new(1, 0, 1, -69)
-
-		ValueText.Visible = false
-		if RigType == "R15" then
-			Title.Text = "Emoter R15"
-		else
-			Title.Text = "Emoter R6"
-		end
-	end)
-	X3Size.MouseButton1Click:Connect(function()
-		Cfg.XSize = 350
-		MainFrame.Size = UDim2.new(0, Cfg.XSize, 0, Cfg.YSize)
-		ScrollingFrameR6.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameR15.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameSpecific.Size = UDim2.new(1, 0, 1, -69)
-
-		ValueText.Visible = false
-		if RigType == "R15" then
-			Title.Text = "Emoter GUI (R15)"
-		else
-			Title.Text = "Emoter GUI (R6)"
-		end
-	end)
-	X4Size.MouseButton1Click:Connect(function()
-		Cfg.XSize = 460
-		MainFrame.Size = UDim2.new(0, Cfg.XSize, 0, Cfg.YSize)
-		ScrollingFrameR6.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameR15.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameSpecific.Size = UDim2.new(1, 0, 1, -69)
-
-		ValueText.Visible = true
-		if RigType == "R15" then
-			Title.Text = "Emoter GUI (R15)"
-		else
-			Title.Text = "Emoter GUI (R6)"
-		end
-	end)
-	X5Size.MouseButton1Click:Connect(function()
-		Cfg.XSize = 571
-		MainFrame.Size = UDim2.new(0, Cfg.XSize, 0, Cfg.YSize)
-		ScrollingFrameR6.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameR15.Size = UDim2.new(1, 0, 1, -69)
-		ScrollingFrameSpecific.Size = UDim2.new(1, 0, 1, -69)
-
-		ValueText.Visible = true
-		if RigType == "R15" then
-			Title.Text = "Emoter GUI (R15)"
-		else
-			Title.Text = "Emoter GUI (R6)"
-		end
-	end)
 
 	local HotkeysOptionButton = SettingsStuff.HotkeysOption
 	AddHoverText(HotkeysEditOption, "Enables hotkeys. you can use this setting to reload hotkeys if they aren't working")
@@ -5252,7 +5229,7 @@ function CreateGui()
 		CreateAnim(Instance.new("TextButton"), "Twirl", "Twirl", "R15", 2, "10714293450", .1, 1, "PriorLow", false)
 		CreateAnim(Instance.new("TextButton"), "HeroLanding", "Hero Landing", "R15", 2, "10714360164", .1, 1, "PriorLow", false)
 		CreateAnim(Instance.new("TextButton"), "Shy", "Shy", "R15", 2, "10714369325", .1, 1, "PriorLow", false)
-		CreateAnim(Instance.new("TextButton"), "Coward", "Coward", "R15", 2, "4940563117", .1, 1, "PriorLow", false)
+		CreateAnim(Instance.new("TextButton"), "Coward", "Coward", "R15", 2, "4940563117", .1, 1, "PriorLow", true)
 		CreateAnim(Instance.new("TextButton"), "Dizzy", "Dizzy", "R15", 2, "10714066964", .1, 1, "PriorLow", false)
 		CreateAnim(Instance.new("TextButton"), "PushUp", "Push Ups", "R15", 2, "80326183054599", .1, 1, "PriorLow", true)
 		CreateAnim(Instance.new("TextButton"), "Bodybuilder", "Bodybuilder", "R15", 2, "10713990381", .1, 1, "PriorLow", false)
@@ -5311,7 +5288,7 @@ function CreateGui()
 		CreateAnim(Instance.new("TextButton"), "QuadPunch", "Quad Punch", "R15", 6, "139643944264511", .1, 1, "PriorLow", false)
 		CreateAnim(Instance.new("TextButton"), "TennaKick", "TennaKick", "R15", 6, "118139885865308", .1, 1, "PriorLow", false)
 		CreateAnim(Instance.new("TextButton"), "Dropkick", "Dropkick", "R15", 6, "133566007754001", .1, 1, "PriorLow", false)
-		
+
 		CreateBundle("Default", "Default", "R15")
 		CreateBundleAnim("Default", "Run", "Run", "913376220", .19, 1, "PriorLowRunning8", true)
 		CreateBundleAnim("Default", "Walk", "Walk", "913402848", .19, 1, "PriorLowRunningUntil8", true)
@@ -5359,8 +5336,8 @@ function CreateGui()
 		CreateBundle("Swimming", "Swimming", "R15")
 		CreateBundleAnim("Swimming", "Run", "Run", "88052970430286", .19, 1, "PriorLowRunning", true)
 		CreateBundleAnim("Swimming", "Idle", "Idle", "129986136445851", .19, 1, "PriorLowIdle", true)
-		CreateBundleAnim("Swimming", "Jump", "Jump", "128882758336556", .19, 1, "PriorLow", false)
-		CreateBundleAnim("Swimming", "Fall", "Fall", "110656234493892", .19, 1, "PriorLow", true)
+		CreateBundleAnim("Swimming", "Jump", "Jump", "128882758336556", .19, 1, "PriorLowJumping", false)
+		CreateBundleAnim("Swimming", "Fall", "Fall", "110656234493892", .19, 1, "PriorLowFalling", true)
 		CreateBundleAnim("Swimming", "Swim", "Swim", "134496748747625", .19, 1, "PriorLow", true)
 		CreateBundleAnim("Swimming", "SwimIdle", "SwimIdle", "127000018504760", .19, 1, "PriorLow", true)
 		CreateBundleAnim("Swimming", "Climb", "Climb", "106565864572994", .19, 1, "PriorLow", true)
@@ -5414,14 +5391,14 @@ function CreateGui()
 	local LSGAOutput = Instance.new("StringValue") LSGAOutput.Value = "<b>GameSpecificAnims from local file</b>"
 	local function AddDataOperation()
 		AddedDataInfo.Value = "<b>ADDED DATA FROM FILES:</b>\n\n"
-		
+
 		local function ExtractData(Data, DataType, DataOutput)
 			if DataOutput and Data.AdditionalData and Data.AdditionalData["Version"] then
 				DataOutput.Value = DataOutput.Value.." <b>(V: "..Data["AdditionalData"].Version..")</b>:\n"
 			elseif DataOutput then
 				DataOutput.Value = DataOutput.Value..":\n"
 			end
-			
+
 			for categoryName, animationsList in pairs(Data) do
 				if categoryName == "CustomEmotes" and #Data["CustomEmotes"] ~= 0 then
 					if Cfg.DebugInfoEnabled then print("["..DataType.."]: Extracting Animations") end
@@ -5566,7 +5543,7 @@ function CreateGui()
 			end
 
 			ExtractData(data, "CustomAnims File", CAOutput)
-			
+
 			print("[CustomAnims File]: Loaded Data!")
 			if CAOutput.Value ~= "<b>CustomAnims:</b> " then
 				AddedDataInfo.Value = AddedDataInfo.Value..CAOutput.Value.."\n"
@@ -5593,9 +5570,9 @@ function CreateGui()
 				FileErrors = true
 				return
 			end
-			
+
 			ExtractData(data, "SpecGameAnims Github", GSGAOutput)
-			
+
 			print("[SpecGameAnims Github]: Loaded Data!")
 			if GSGAOutput.Value ~= "<b>GameSpecificAnims from Github:</b> " then
 				AddedDataInfo.Value = AddedDataInfo.Value..GSGAOutput.Value.."\n"
@@ -5650,7 +5627,7 @@ function CreateGui()
 			end
 
 			ExtractData(data, "SpecGameAnims File", LSGAOutput)
-			
+
 			print("[SpecGameAnims File]: Loaded data!")
 			if LSGAOutput.Value ~= "<b>GameSpecificAnims from local file:</b> " then
 				AddedDataInfo.Value = AddedDataInfo.Value..LSGAOutput.Value

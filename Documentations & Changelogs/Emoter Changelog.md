@@ -1,3 +1,7 @@
+### V6 BETA 6 (V5.996):
+- Replaced simple GUI size settings with new resizing function. Just drag bottom or right edges of Main frame to resize 
+- Fixed Hotkeys not working on some executors
+
 ### V6 BETA 5 (V5.995):
 - Recoded Saving/Loading settings system
 - Fixed some bugs

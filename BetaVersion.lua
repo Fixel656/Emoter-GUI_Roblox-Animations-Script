@@ -2,7 +2,7 @@
 DO NOT COPY AND CLAIM AS YOUR OWN, if you are using some of the script for your own, 
 credit is highly appreciated!]]
 
-ScriptVersion = 5.996
+ScriptVersion = 5.9961
 IsBetaBuild = true
 LatestVersion = nil
 LatestBetaVersion = nil
@@ -57,9 +57,10 @@ local Cfg = {
 	Theme = "LightPurple", 
 	UIGradientEnabled = true, 
 	UICornerEnabled = true, 
+	OpenCloseAnimsEnabled = true, 
 	XSize = 462, 
 	YSize = 285, 
-	DragDelay = 0.1, 
+	DragDelay = 0.1,
 
 	LoadGithubSGAEnabled = true, 
 	LoadGithubCustomAnimsEnabled = true, 
@@ -468,7 +469,7 @@ end
 
 --Loading & Saving
 LoadingState = "Loading Settings"
-IsDefaultSettings = true
+IsGeneralSettings = true
 ConfigFile = "EmoterData/EmoterConfig.json"
 function LoadData()
 	if not IsInStudio then
@@ -487,7 +488,7 @@ function LoadData()
 					if extractedNumber == targetNumber then
 						fileFound = true
 						ConfigFile = filePath
-						IsDefaultSettings = false
+						IsGeneralSettings = false
 						print("Found settings specifically for this game, loading...")
 						break
 					end
@@ -596,7 +597,7 @@ function SaveData(Type)
 	}
 	local SettingsJSON = HttpService:JSONEncode(SettingsToSave)
 
-	if Type == "Default" then
+	if Type == "General" then
 		writefile("EmoterData/EmoterConfig.json", SettingsJSON)
 		Notify({Title = "Saved settings", Text = "Succesfully saved settings!", Time = 3})
 	elseif Type == "Specific" then
@@ -669,7 +670,7 @@ ScrollingFrameBundlesPos = nil
 GuiClosed = false
 OptionsOpened = false
 SettingsOpened = false
-CurrentSection = "Default"
+CurrentSection = "General"
 PriorityAltPressed = false
 RunAltPressed = false
 IdleAltPressed = false
@@ -692,12 +693,12 @@ local DefaultAnimsNameList, ToolIdleAnimsList, ToolActionAnimsList, Emoter, Main
 local ViewportFrame, SideFrame, SideFrameTitle, OpenGUI, SFDestroyGUI
 local GuiTopFrame, DestroyGUI, CloseGUI, Title, GuiBottomFrame
 local SpeedFrame, CurAnimInfoTitle, OptionsButton
-local DefaultScrollingFrame, ScrollingFrameR6, ScrollingFrameR15, ScrollingFrameSpecific, ScrollingFrameBundles, ScrollingFramesList
+local GeneralScrollFrameValue, ScrollingFrameR6, ScrollingFrameR15, ScrollingFrameSpecific, ScrollingFrameBundles, ScrollingFramesList
 local OptionsFrame, StopAnimsEvent, SwitchBundleAnimsEvent, PauseAnimsButton, PauseAnimsOption, StopDefAnimsButton
 local PauseAnimateButton, SitButton, ReversePlayButton, EmoteWheelButton, SearchFrame
 local SearchButton, SearchBox, BackButton, CustomAnimFrame, CustomAnimButton
 local IdBox, CustomAnimBackButton, AddTempAnimButton
-local DefaultSection, SpecGameSection, BundlesSection
+local GeneralSection, SpecGameSection, BundlesSection
 local EmoteWheel, EmoteWheelText, Emote1, Emote2, Emote3, Emote4, Emote5, Emote6, Emote7, Emote8
 local SettingsFrame, GuiName, AutorText, VersionText
 local SGSNotification, DataNotification
@@ -714,7 +715,7 @@ function CreateGui()
 	print("Loading Emoter GUI...")
 	wait(.1)
 
-	local SpeedNum = 0 --Value, adding to default speed of animation
+	local AddSpeedNum = 0 --Value, adding to default speed of animation
 	local AnimInfo = Instance.new("StringValue")
 	local AddedDataInfo = Instance.new("StringValue")
 	local NegativeNumber = 1
@@ -766,11 +767,11 @@ function CreateGui()
 
 	if (Player.Character:WaitForChild("Humanoid").RigType == Enum.HumanoidRigType.R15) then
 		RigType = "R15"
-		DefaultScrollingFrame = ScrollingFrameR15
+		GeneralScrollFrameValue = ScrollingFrameR15
 	elseif (Player.Character:WaitForChild("Humanoid").RigType == Enum.HumanoidRigType.R6) then
 		RigType = "R6"
 		DefaultWalkSpeed = 14.5
-		DefaultScrollingFrame = ScrollingFrameR6
+		GeneralScrollFrameValue = ScrollingFrameR6
 	else
 		RigType = "R15"
 	end
@@ -834,7 +835,7 @@ function CreateGui()
 	CustomAnimBackButton = Instance.new("ImageButton")
 	AddTempAnimButton = Instance.new("ImageButton")
 
-	DefaultSection = Instance.new("TextButton") --Sections in case when you have specific game anims
+	GeneralSection = Instance.new("TextButton") --Sections in case when you have specific game anims
 	SpecGameSection = Instance.new("TextButton")
 	BundlesSection = Instance.new("TextButton")
 
@@ -1241,17 +1242,20 @@ function CreateGui()
 
 		local AnimLoaded = true
 		task.spawn(function()
-			while wait(0.1) do
-				if game:GetService("ContentProvider"):GetAssetFetchStatus(Anim.AnimationId) == Enum.AssetFetchStatus.Success then
+			local contentProvider = game:GetService("ContentProvider")
+			local startTime = os.clock()
+			while task.wait(0.2) do
+				local status = contentProvider:GetAssetFetchStatus(Anim.AnimationId)
+				if status == Enum.AssetFetchStatus.Success then
 					return
-				elseif game:GetService("ContentProvider"):GetAssetFetchStatus(Anim.AnimationId) == Enum.AssetFetchStatus.Failure then
+				elseif status == Enum.AssetFetchStatus.Failure then
 					AnimLoaded = false
 					warn("Error with animation: ".. ID)
 					Button.UIStroke.Thickness = 2
 					Button.UIStroke.Color = Color3.new(0.945098, 0, 0)
 					AddHoverText(Button, "Couldn't load this animation by it's Id. Please type right Id and make sure this animation is working in this game")
 					return
-				end
+				elseif os.clock() - startTime > 15 then return end
 			end
 		end)
 
@@ -1343,11 +1347,11 @@ function CreateGui()
 				end
 			end
 
-			AnimSpeed = Speed + SpeedNum
+			AnimSpeed = Speed + AddSpeedNum
 			ViewportFrame.Visible = false
 			Button.BackgroundColor3 = ButtonSelectCol
 			Button.UIStroke.Thickness = 2
-			AddEmoteInfo(Button.Name, Speed + SpeedNum, track.Priority.Name)
+			AddEmoteInfo(Button.Name, Speed + AddSpeedNum, track.Priority.Name)
 
 			if RunningType and Cfg.RunningTypeEnabled then
 				Button.UIStroke.Color = Color3.new(0, 0.898039, 0.478431)
@@ -1367,9 +1371,9 @@ function CreateGui()
 			if IdleType and Cfg.IdleTypeEnabled and IsMoving then return end
 
 			if Cfg.AnimSmoothFadeEnabled and not Cfg.HigherPriorityEnabled then
-				track:Play(FadeTime, AnimWeight, (Speed + SpeedNum) * NegativeNumber)
+				track:Play(FadeTime, AnimWeight, (Speed + AddSpeedNum) * NegativeNumber)
 			else
-				track:Play(0, AnimWeight, (Speed + SpeedNum) * NegativeNumber)
+				track:Play(0, AnimWeight, (Speed + AddSpeedNum) * NegativeNumber)
 			end
 			IsPlaying = true
 
@@ -1381,7 +1385,7 @@ function CreateGui()
 				local Number = tonumber(string.match(Type, "Pause([%d%.]+)")) or 1
 				local PauseTask = task.spawn(function()
 					track.Looped = true
-					while wait() do
+					while task.wait() do
 						if track.TimePosition >= Number then
 							track:AdjustSpeed(0)
 							track.TimePosition = Number
@@ -1391,7 +1395,7 @@ function CreateGui()
 						end
 					end
 				end)
-				while wait() do
+				while wait(0.05) do
 					if not AnimACTIVE then
 						task.cancel(PauseTask)
 						return
@@ -1476,7 +1480,7 @@ function CreateGui()
 				end
 			else
 				if AnimACTIVE then
-					track:AdjustSpeed((Speed + SpeedNum) * NegativeNumber)
+					track:AdjustSpeed((Speed + AddSpeedNum) * NegativeNumber)
 				end
 			end
 		end)
@@ -1584,9 +1588,9 @@ function CreateGui()
 
 					if not IsPlaying then
 						if Cfg.AnimSmoothFadeEnabled and not Cfg.HigherPriorityEnabled then
-							track:Play(FadeTime, AnimWeight, (Speed + SpeedNum) * NegativeNumber)
+							track:Play(FadeTime, AnimWeight, (Speed + AddSpeedNum) * NegativeNumber)
 						else
-							track:Play(0, AnimWeight, (Speed + SpeedNum) * NegativeNumber)
+							track:Play(0, AnimWeight, (Speed + AddSpeedNum) * NegativeNumber)
 						end
 						IsPlaying = true
 					end
@@ -1600,7 +1604,7 @@ function CreateGui()
 						characterRelativeSpeed = Humanoid.WalkSpeed / DefaultWalkSpeed
 					end
 
-					local finalAnimationSpeed = characterRelativeSpeed * (Speed + SpeedNum) * NegativeNumber
+					local finalAnimationSpeed = characterRelativeSpeed * (Speed + AddSpeedNum) * NegativeNumber
 					if Cfg.RunningTypeCharSpeedEnabled then
 						track:AdjustSpeed(finalAnimationSpeed)
 					end
@@ -1647,9 +1651,9 @@ function CreateGui()
 
 						if not IsPlaying then
 							if Cfg.AnimSmoothFadeEnabled and not Cfg.HigherPriorityEnabled then
-								track:Play(FadeTime, AnimWeight, (Speed + SpeedNum) * NegativeNumber)
+								track:Play(FadeTime, AnimWeight, (Speed + AddSpeedNum) * NegativeNumber)
 							else
-								track:Play(0, AnimWeight, (Speed + SpeedNum) * NegativeNumber)
+								track:Play(0, AnimWeight, (Speed + AddSpeedNum) * NegativeNumber)
 							end
 							IsPlaying = true
 						end
@@ -1781,7 +1785,7 @@ function CreateGui()
 				end
 				VPFActive = true
 				VPFtrack.Looped = true
-				VPFtrack:Play(0, 1, (Speed + SpeedNum) * NegativeNumber)
+				VPFtrack:Play(0, 1, (Speed + AddSpeedNum) * NegativeNumber)
 				ViewportFrame.Visible = true
 				game.TweenService:Create(ViewportFrame, TweenInfo.new(.1), {BackgroundTransparency = 0}):Play()
 
@@ -1875,7 +1879,7 @@ function CreateGui()
 
 		task.spawn(function()
 			while not GuiLoaded do
-				wait()
+				task.wait()
 			end
 			if not Destroyed then
 				AddAnimation(Object, ID, FadeTime, Speed, Type, LoopedVal, NeedPause)
@@ -2103,17 +2107,20 @@ function CreateGui()
 
 		local AnimLoaded = true
 		task.spawn(function() --Check if asset is available
-			while wait(0.1) do
-				if game:GetService("ContentProvider"):GetAssetFetchStatus(Anim.AnimationId) == Enum.AssetFetchStatus.Success then
+			local contentProvider = game:GetService("ContentProvider")
+			local startTime = os.clock()
+			while task.wait(0.2) do
+				local status = contentProvider:GetAssetFetchStatus(Anim.AnimationId)
+				if status == Enum.AssetFetchStatus.Success then
 					return
-				elseif game:GetService("ContentProvider"):GetAssetFetchStatus(Anim.AnimationId) == Enum.AssetFetchStatus.Failure then
+				elseif status == Enum.AssetFetchStatus.Failure then
 					AnimLoaded = false
 					warn("Error with animation: ".. ID)
 					Button.UIStroke.Thickness = 2
 					Button.UIStroke.Color = Color3.new(0.945098, 0, 0)
 					AddHoverText(Button, "Couldn't load this animation by it's Id. Please type right Id and make sure this animation is working in this game")
 					return
-				end
+				elseif os.clock() - startTime > 15 then return end
 			end
 		end)
 		local function SetAnimTrack()
@@ -2191,9 +2198,9 @@ function CreateGui()
 
 			if not IsPlaying and AnimACTIVE then
 				if Cfg.AnimSmoothFadeEnabled and not Cfg.HigherPriorityEnabled then
-					track:Play(TransitionTime, AnimWeight, (Speed + SpeedNum) * NegativeNumber)
+					track:Play(TransitionTime, AnimWeight, (Speed + AddSpeedNum) * NegativeNumber)
 				else
-					track:Play(0, AnimWeight, (Speed + SpeedNum) * NegativeNumber)
+					track:Play(0, AnimWeight, (Speed + AddSpeedNum) * NegativeNumber)
 				end
 				IsPlaying = true
 				if PauseAnimsOption then
@@ -2245,7 +2252,7 @@ function CreateGui()
 
 			if RigType == "R6" then
 				CurrentSpeed /= Humanoid.Parent:GetScale()
-				FinalAnimationSpeed = CurrentSpeed * (Speed + SpeedNum) * NegativeNumber
+				FinalAnimationSpeed = CurrentSpeed * (Speed + AddSpeedNum) * NegativeNumber
 			elseif RigType == "R15" then
 				local function getHeightScale()
 					if Humanoid then
@@ -2273,7 +2280,7 @@ function CreateGui()
 					return ResultSpeed
 				end
 				local MoveSpeed = rootMotionCompensation(CurrentSpeed)
-				FinalAnimationSpeed = MoveSpeed * (Speed + SpeedNum) * NegativeNumber
+				FinalAnimationSpeed = MoveSpeed * (Speed + AddSpeedNum) * NegativeNumber
 			end
 
 			if RunningType and Cfg.RunningTypeCharSpeedEnabled then
@@ -2293,7 +2300,7 @@ function CreateGui()
 				if Type:find("Running") or Button.Name:find("Run") or Button.Name:find("Walk") then
 					RunningType = false
 				else
-					if not SwimmingType or SwimIdleType or JumpingType or FallingType then
+					if not (SwimmingType or SwimIdleType or JumpingType or FallingType) then
 						RunningType = true
 					end
 				end
@@ -2302,7 +2309,7 @@ function CreateGui()
 				if (Type:find("Idle") or Button.Name == "Idle") and not Button.Name:find("IdleAlt") then
 					IdleType = false
 				else
-					if not SwimmingType or JumpingType or FallingType or ClimbingType then
+					if not (SwimmingType or JumpingType or FallingType or ClimbingType) then
 						IdleType = true
 					end
 				end
@@ -2317,11 +2324,11 @@ function CreateGui()
 				--Not sure if i'm going to process this for bundle
 			end]]
 
-			AnimSpeed = Speed + SpeedNum
+			AnimSpeed = Speed + AddSpeedNum
 			ViewportFrame.Visible = false
 			Button.BackgroundColor3 = ButtonSelectCol
 			Button.UIStroke.Thickness = 2
-			AddEmoteInfo(BundleName.." - "..Button.Name, Speed + SpeedNum, track.Priority.Name)
+			AddEmoteInfo(BundleName.." - "..Button.Name, Speed + AddSpeedNum, track.Priority.Name)
 
 			if ((RunningType and Cfg.RunningTypeEnabled) or SwimmingType or ClimbingType) then
 				Button.UIStroke.Color = Color3.new(0, 0.807843, 0.027451)
@@ -2413,7 +2420,7 @@ function CreateGui()
 				end
 			else
 				if AnimACTIVE then
-					track:AdjustSpeed((Speed + SpeedNum) * NegativeNumber)
+					track:AdjustSpeed((Speed + AddSpeedNum) * NegativeNumber)
 				end
 			end
 		end)
@@ -2512,7 +2519,7 @@ function CreateGui()
 					end
 				end
 			else
-				track:AdjustSpeed((Speed + SpeedNum) * NegativeNumber)
+				track:AdjustSpeed((Speed + AddSpeedNum) * NegativeNumber)
 				track:AdjustWeight(AnimWeight)
 				Button.UIStroke.Color = Color3.new(0.0392157, 0.501961, 1)
 			end
@@ -2531,7 +2538,7 @@ function CreateGui()
 					PlayAnim(FadeTime)
 				end
 			else
-				track:AdjustSpeed((Speed + SpeedNum) * NegativeNumber)
+				track:AdjustSpeed((Speed + AddSpeedNum) * NegativeNumber)
 				track:AdjustWeight(AnimWeight)
 				Button.UIStroke.Color = Color3.new(0.0392157, 0.501961, 1)
 			end
@@ -2552,7 +2559,7 @@ function CreateGui()
 
 				local FastPause = task.spawn(function()
 					track.Looped = true
-					while wait() do
+					while task.wait() do
 						if not IsJumping or not IsPlaying then return end
 						if track.TimePosition >= JumpAnimDuration then
 							track:AdjustSpeed(0)
@@ -2710,7 +2717,7 @@ function CreateGui()
 				end
 				VPFActive = true
 				VPFtrack.Looped = true
-				VPFtrack:Play(0, 1, (Speed + SpeedNum) * NegativeNumber)
+				VPFtrack:Play(0, 1, (Speed + AddSpeedNum) * NegativeNumber)
 				ViewportFrame.Visible = true
 				game.TweenService:Create(ViewportFrame, TweenInfo.new(.1), {BackgroundTransparency = 0}):Play()
 			end
@@ -2776,7 +2783,7 @@ function CreateGui()
 
 		task.spawn(function()
 			while not GuiLoaded do
-				wait()
+				task.wait()
 			end
 			if not Destroyed then
 				AddBundleAnimation(BundleName, Button, ID, FadeTime, Speed, Type, LoopedVal)
@@ -2851,22 +2858,21 @@ function CreateGui()
 	end
 
 	local function AddHotkey(Hotkey, FrameName, Text, Function)
-		local TabledHotkey = Hotkeys[Hotkey]
 		local IsDoubleKey = false
-		local Key = TabledHotkey:gsub("Double", "")
-		if TabledHotkey:find("Double") then 
+		local Key = Hotkeys[Hotkey]:gsub("Double", "")
+		if Hotkeys[Hotkey]:find("Double") then 
 			IsDoubleKey = true 
 		end
 
 		local function FunctionHotkey(ActionName, InputState, InputObject)
 			if InputState.Name ~= "Begin" then return end
-			if TabledHotkey:find("Double") then
+			if Hotkeys[Hotkey]:find("Double") then
 				if not game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode[Hotkeys.DoubleHotkey]) then return Enum.ContextActionResult.Pass end
 			end	
 
 			Function()
 
-			if TabledHotkey:find("Double") then
+			if Hotkeys[Hotkey]:find("Double") then
 				return Enum.ContextActionResult.Sink
 			end
 			return Enum.ContextActionResult.Pass
@@ -2964,17 +2970,17 @@ function CreateGui()
 					DoubleButton.BorderColor3 = Color3.fromRGB(0, 174, 255)
 					DoubleButton.BorderSizePixel = 2
 					DoubleButton.TextColor3 = Color3.fromRGB(0, 0, 0)
-					TabledHotkey = "Double"..Key
+					Hotkeys[Hotkey] = "Double"..Key
 					BindHotkey()
 				else
 					DoubleButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
 					DoubleButton.BorderSizePixel = 1
 					DoubleButton.TextColor3 = Color3.fromRGB(129, 129, 129)
-					TabledHotkey = Key
+					Hotkeys[Hotkey] = Key
 					BindHotkey()
 				end
 			end
-			if Cfg.DebugInfoEnabled then print(TabledHotkey) end
+			if Cfg.DebugInfoEnabled then print(Hotkeys[Hotkey]) end
 		end)
 
 		UserInputService.InputBegan:Connect(function(input, gameProcessed)
@@ -2983,7 +2989,7 @@ function CreateGui()
 			if isListening then
 				if input.UserInputType == Enum.UserInputType.Keyboard then
 					if input.KeyCode.Name == "Backspace" or input.KeyCode.Name == "Enter" then
-						TabledHotkey = ""
+						Hotkeys[Hotkey] = ""
 						Key = ""
 						isListening = false
 						RebindButton.Text = ""
@@ -2996,14 +3002,14 @@ function CreateGui()
 					end
 					Key = tostring(input.KeyCode.Name)
 					if IsDoubleKey then
-						TabledHotkey = "Double"..tostring(input.KeyCode.Name)
+						Hotkeys[Hotkey] = "Double"..tostring(input.KeyCode.Name)
 					else
-						TabledHotkey = tostring(input.KeyCode.Name)
+						Hotkeys[Hotkey] = tostring(input.KeyCode.Name)
 					end
 					isListening = false
 					RebindButton.Text = Key
 					BindHotkey()
-					if Cfg.DebugInfoEnabled then print(TabledHotkey) end
+					if Cfg.DebugInfoEnabled then print(Hotkeys[Hotkey]) end
 				end
 				return
 			end
@@ -3360,10 +3366,10 @@ function CreateGui()
 	SpeedValue.BackgroundColor3 = TextBgColor
 	SpeedValue.TextColor3 = UiButColor
 	SpeedValue.Text = ""
-	SpeedValue.PlaceholderText = "0 = Default"
+	SpeedValue.PlaceholderText = "0"
 	SpeedValue.Font = Enum.Font.SourceSans
 	SpeedValue.TextScaled = true
-	AddHoverText(SpeedValue, "Enter a number to add speed")
+	AddHoverText(SpeedValue, "Enter a number to add speed. 0 is default")
 
 	local ValueText = Instance.new("TextLabel")
 	ValueText.Name = "ValueText"
@@ -3486,7 +3492,7 @@ function CreateGui()
 		Stroke.Color = Color3.new(1, 0, 0)
 		AddHoverText(StopDefAnimsButton, "This feature isn't supported on this game. Check Wiki for more info")
 	else
-		AddHoverText(StopDefAnimsButton, "Stop Default Anims. May not work on some games")
+		AddHoverText(StopDefAnimsButton, "Stop Default Animations. May not work on some games")
 	end
 
 	PauseAnimateButton.Name = "PauseAnimateButton"
@@ -3504,7 +3510,7 @@ function CreateGui()
 		Stroke.Color = Color3.new(1, 0, 0)
 		AddHoverText(PauseAnimateButton, "This feature isn't supported on this game. Check Wiki for more info")
 	else
-		AddHoverText(PauseAnimateButton, "Pause Default Animate Script (will look like you're lagging)")
+		AddHoverText(PauseAnimateButton, "Pause Default 'Animate' Script (will look like you're lagging)")
 	end
 
 	ReversePlayButton.Parent = OptionsFrame
@@ -3627,7 +3633,7 @@ function CreateGui()
 	CustomAnimButton.Image = "rbxassetid://119465590963527"
 	CustomAnimButton.ImageColor3 = UiButColor
 	CustomAnimButton.Parent = CustomAnimFrame
-	AddHoverText(CustomAnimButton, "Add a temporary animation with Id (Adds to Default section and disappears after reset)")
+	AddHoverText(CustomAnimButton, "Add a temporary animation with Id (Adds to General section and disappears after reset)")
 
 	IdBox.Name = "IdBox"
 	IdBox.ZIndex = 0
@@ -3689,23 +3695,23 @@ function CreateGui()
 	SectionsFrame.Position = UDim2.new(1, -2, 1, -112)
 	AddUIListLayout(SectionsFrame, {Padding = 4, Wraps = true, VerticalAlignment = "Bottom", SortOrder = "LayoutOrder", FillDirection = "Horizontal"})
 
-	DefaultSection.Name = "DefaultSection"
-	DefaultSection.ZIndex = 0
-	DefaultSection.Size = UDim2.new(0, 80, 0, 23)
-	DefaultSection.LayoutOrder = 1
-	DefaultSection.BorderSizePixel = 0
-	DefaultSection.BackgroundColor3 = BgColor
-	DefaultSection.TextSize = 22
-	DefaultSection.RichText = true
-	DefaultSection.TextColor3 = UiButColor
-	DefaultSection.Text = "<b>General</b>"
-	DefaultSection.Font = Enum.Font.Roboto
-	DefaultSection.TextXAlignment = Enum.TextXAlignment.Left
-	DefaultSection.Parent = SectionsFrame
-	DefaultSection.Font = Enum.Font.Roboto
-	DefaultSection.TextXAlignment = Enum.TextXAlignment.Left
-	AddHoverText(DefaultSection, "General Animations")
-	local DSUIStroke = Instance.new("UIStroke", DefaultSection)
+	GeneralSection.Name = "GeneralSection"
+	GeneralSection.ZIndex = 0
+	GeneralSection.Size = UDim2.new(0, 80, 0, 23)
+	GeneralSection.LayoutOrder = 1
+	GeneralSection.BorderSizePixel = 0
+	GeneralSection.BackgroundColor3 = BgColor
+	GeneralSection.TextSize = 22
+	GeneralSection.RichText = true
+	GeneralSection.TextColor3 = UiButColor
+	GeneralSection.Text = "<b>General</b>"
+	GeneralSection.Font = Enum.Font.Roboto
+	GeneralSection.TextXAlignment = Enum.TextXAlignment.Left
+	GeneralSection.Parent = SectionsFrame
+	GeneralSection.Font = Enum.Font.Roboto
+	GeneralSection.TextXAlignment = Enum.TextXAlignment.Left
+	AddHoverText(GeneralSection, "General Animations")
+	local DSUIStroke = Instance.new("UIStroke", GeneralSection)
 	DSUIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	DSUIStroke.Thickness = 2
 
@@ -3742,9 +3748,10 @@ function CreateGui()
 
 
 	--SettingsFrame
+	CreateDivideFrame("General", 0, "Settings")
 	CreateDivideFrame("Animation", 1, "Settings")
 	CreateDivideFrame("Running & Idle", 2, "Settings")
-	CreateDivideFrame("Style", 3, "Settings")
+	CreateDivideFrame("Decorations & Style", 3, "Settings")
 	CreateDivideFrame("Hotkeys", 4, "Settings")
 	CreateDivideFrame("Data", 5, "Settings")
 
@@ -3780,7 +3787,7 @@ function CreateGui()
 	SGSNotification.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	SGSNotification.Image = "rbxassetid://76962094933629"
 	AddHoverText(SGSNotification, "The settings was loaded from file for only <b>this</b> game (click RMB to delete this file)")
-	if IsDefaultSettings then
+	if IsGeneralSettings then
 		SGSNotification.Visible = false
 	end
 
@@ -3936,39 +3943,69 @@ function CreateGui()
 	BlackThemeColor.Parent = ThemeOption
 	AddHoverText(BlackThemeColor, "Black theme")
 
-	AddSetting("AnimPreviewEnabled", "PreviewOption", "Enable Animation Preview", 0)
-	AddSetting("DebugInfoEnabled", "DebugInfoOption", "Show Debug information", 0, true)
-	AddSetting("AnalyticsEnabled", "AnalyticsOption", "Enable analytics (hover for info)", 0, true)
-	AddSetting("LoadAnimationsOnRestart", "LoadAnimationsOnRestartOption", "Play Movement anims on reset", 0, true)
-	AddSetting("LoadAllAnimationsOnRestart", "LoadAllAnimationsOnRestartOption", "Play ALL animations on reset", 0, true)
-	AddSetting("TopMost", "TopMostOption", "Top most", 0)
-	AddSetting("LaunchBetaBuild", "LaunchBetaBuildOption", "Open Beta Build on launch*", 0, true)
-	AddSetting("SpecCategoryOnLaunch", "SpecCategoryOnLaunchOption", "Show Specific category on launch", 0, true)
+	local PreviewSetting = AddSetting("AnimPreviewEnabled", "PreviewOption", "Enable Animation Preview", 0)
+	local DebugInfoSetting = AddSetting("DebugInfoEnabled", "DebugInfoOption", "Show Debug information", 0, true)
+	AddHoverText(DebugInfoSetting, "Show debug information in Developer console (Animation data and other things)")
+	local AnalyticsSetting = AddSetting("AnalyticsEnabled", "AnalyticsOption", "Enable analytics (hover for info)", 0, true)
+	AddHoverText(AnalyticsSetting, "<b>DISCLAIMER</b>: these analytics are made only to see NUMBER of people using my script. I don't save or even share any personal data, UserId, Username and any other data. <b>IF</b> you let AnalyticsEnabled setting enabled you will get rid of one bug where specific settings couldn't load on first script execution")
+	local LoadAnimationsOnRestartSetting = AddSetting("LoadAnimationsOnRestart", "LoadAnimationsOnRestartOption", "Play Movement anims on reset", 0, true)
+	AddHoverText(LoadAnimationsOnRestartSetting, "Automatically plays any Movement animations (like Idle, Running, Jumping, etc.) you played before restarting GUI or your character reappearing")
+	local LoadAllAnimationsOnRestartSetting = AddSetting("LoadAllAnimationsOnRestart", "LoadAllAnimationsOnRestartOption", "Play ALL animations on reset", 0, true)
+	AddHoverText(LoadAllAnimationsOnRestartSetting, "Automatically plays ALL animations you played before restarting GUI or your character reappearing")
+	local TopMostSetting = AddSetting("TopMost", "TopMostOption", "Top most", 0)
+	AddHoverText(TopMostSetting, "When enabled, GUI will stay on top of <b>ALL</b> other windows and GUIs")
+	local LaunchBetaBuildSetting = AddSetting("LaunchBetaBuild", "LaunchBetaBuildOption", "Enable BETA Testing*", 0, true)
+	AddHoverText(LaunchBetaBuildSetting, "When enabled, it will launch Beta build of Emoter GUI instead of stable build (if it's version is higher than stable). <b>WARNING!</b> It is highly reccomended to backup any settings and other data from your <b>[workspace]/EmoterData</b> folder located on your device before using Beta version!")
+	local SpecCategoryOnLaunchSetting = AddSetting("SpecCategoryOnLaunch", "SpecCategoryOnLaunchOption", "Show Specific category on launch", 0, true)
+	AddHoverText(SpecCategoryOnLaunchSetting, "Every time you launch script, it will open Specific Game Animations category (if available)")
 
-	AddSetting("ToolIdleAnimHighPriorEnabled", "ToolIdlePriorityOption", "High priority on ToolIdle anims", 1)
-	AddSetting("ToolActionAnimHighPriorEnabled", "ToolActionPriorityOption", "High priority on ToolAction anims", 1)
-	AddSetting("AnimSwitchModeEnabled", "SwitchOption", "Animations Switch mode", 1, true)
-	AddSetting("AnimSwitchModeRunIdleExceptionEnabled", "SwitchRunIdleExceptionOption", "Exception for Movement anims", 1, true)
-	AddSetting("BundleAnimSwitchModeEnabled", "BundleSwitchOption", "Bundle Animations Switch mode", 1, true)
-	AddSetting("AnimSmoothFadeEnabled", "AnimFadeOption", "Enable Animation's FadeTime", 1)
-	AddSetting("HigherPriorityEnabled", "HigherPriorityOption", "Animations Higher priority", 1)
+	local ToolIdleAnimPrioritySetting = AddSetting("ToolIdleAnimHighPriorEnabled", "ToolIdlePriorityOption", "High priority on ToolIdle anims", 1)
+	AddHoverText(ToolIdleAnimPrioritySetting, "Makes tool <b>Idle</b> animations play even when your animations are playing (like white list). Doesn't work for ALL games and need to be configured. More information in my <b>Github</b>")
+	local ToolActionAnimPrioritySetting = AddSetting("ToolActionAnimHighPriorEnabled", "ToolActionPriorityOption", "High priority on ToolAction anims", 1)
+	AddHoverText(ToolActionAnimPrioritySetting, "Makes tool <b>Action</b> or other <b>Action</b> animations play even when your animations are playing (like white list). Doesn't work for ALL games and need to be configured. More information in my <b>Github</b>")
+	local AnimSwitchSetting = AddSetting("AnimSwitchModeEnabled", "AnimSwitchOption", "Animations Switch mode", 1, true)
+	AddHoverText(AnimSwitchSetting, "<b>Switching</b> animations instead of <b>layering</b>", "SwitchAnimHotkey")
+	local AnimSwitchRunIdleExceptionSetting = AddSetting("AnimSwitchModeRunIdleExceptionEnabled", "SwitchRunIdleExceptionOption", "Exception for Movement anims", 1, true)
+	AddHoverText(AnimSwitchRunIdleExceptionSetting, "Make an exception of Switch mode for Movement animations")
+	local BundleSwitchSetting = AddSetting("BundleAnimSwitchModeEnabled", "BundleSwitchOption", "Bundle Animations Switch mode", 1, true)
+	AddHoverText(BundleSwitchSetting, "<b>Switching</b> between Bundle animations of the same type (and name if it's Running type) instead of <b>layering</b>. If you press EquippAll button of other bundle while using another, it will stop ALL animations of other bundle")
+	local AnimFadeSetting = AddSetting("AnimSmoothFadeEnabled", "AnimFadeOption", "Enable Animation's FadeTime", 1)
+	AddHoverText(AnimFadeSetting, "Enables <b>FadeTime</b> (or better called <b>Transition</b>) of animation. If disabled, animations will play instantly", "AnimFadeHotkey")
+	local HigherPrioritySetting = AddSetting("HigherPriorityEnabled", "HigherPriorityOption", "Animations Higher priority", 1)
+	AddHoverText(HigherPrioritySetting, "Makes animations priority <b>higher</b>. This is made for games, where developers are making some or all of their animations with <b>Action4</b> priority (the highest one). Highly <b>not recommended</b> to use if not needed, as it uses high AnimWeight to overwrite animations, Which makes animations play not very good and breaks it's transition, especially if you play more than 1 animation. <b>When enabled</b>, FadeTime setting is disabled by default")
 
-	AddSetting("IdleTypeEnabled", "IdleTypeOption", "Enable 'Idle' type", 2, true)
-	AddSetting("RunningTypeEnabled", "RunningTypeOption", "Enable 'Running' type", 2, true)
-	AddSetting("RunningTypeStopStandingEnabled", "RunningTypeStopStandingOption", "Stop Running animation while not running", 2, true)
-	AddSetting("RunningTypeCharSpeedEnabled", "RunningTypeCharSpeedOption", "AnimSpeed depends on character's", 2, true)
-	AddSetting("RunningTypeMinSpeedEnabled", "RunningTypeMinSpeedOption", "Enable 'MinimumSpeed' value", 2, true)
-	AddSetting("RunningTypeStopJumpingEnabled", "RunningTypeStopJumpingOption", "Stop animation while jumping", 2, true)
-	AddSetting("RunningTypeStopClimbingEnabled", "RunningTypeStopClimbingOption", "Stop animation while climbing", 2, true)
+	local IdleTypeSetting = AddSetting("IdleTypeEnabled", "IdleTypeOption", "Enable 'Idle' type", 2, true)
+	AddHoverText(IdleTypeSetting, "Enables 'Idle' function of most of <b>idle-like</b> animations. With this function animation is playing only when your character isn't moving")
+	local RunningType = AddSetting("RunningTypeEnabled", "RunningTypeOption", "Enable 'Running' type", 2, true)
+	AddHoverText(RunningType, "Enables 'Running' function of most of <b>running-like</b> animations. With this function animation speed is changing depending on the character's speed, and the animations themselves stop when your character stops")
+	local RunningTypeStopStandingSetting = AddSetting("RunningTypeStopStandingEnabled", "RunningTypeStopStandingOption", "Stop Running anims when standing", 2, true)
+	AddHoverText(RunningTypeStopStandingSetting, "Stop 'Running' animation when your character is <b>not moving (standing)</b> and play it again when your character is running")
+	local RunningTypeCharSpeedSetting = AddSetting("RunningTypeCharSpeedEnabled", "RunningTypeCharSpeedOption", "AnimSpeed depends on character's", 2, true)
+	AddHoverText(RunningTypeCharSpeedSetting, "Change 'Running' animation speed depending on your character's speed")
+	local RunningTypeMinSpeedSetting = AddSetting("RunningTypeMinSpeedEnabled", "RunningTypeMinSpeedOption", "Enable 'MinimumSpeed' value", 2, true)
+	AddHoverText(RunningTypeMinSpeedSetting, "Some animations uses Value for 'Running' type, like some <b>sprinting</b> animations. This Value is minimum WalkSpeed of your character needed for animation to play it. If your character's WalkSpeed is less than this minimum, animation won't play")
+	local RunningTypeStopJumpingSetting = AddSetting("RunningTypeStopJumpingEnabled", "RunningTypeStopJumpingOption", "Stop animation while jumping", 2, true)
+	AddHoverText(RunningTypeStopJumpingSetting, "Stop 'Running' animation when your character is <b>jumping</b>")
+	local RunningTypeStopClimbingSetting = AddSetting("RunningTypeStopClimbingEnabled", "RunningTypeStopClimbingOption", "Stop animation while climbing", 2, true)
+	AddHoverText(RunningTypeStopClimbingSetting, "Stop 'Running' animation when your character is <b>climbing</b>")
 
-	AddSetting("UICornerEnabled", "UICornerOption", "Enable UICorners", 3, true)
-	AddSetting("UIGradientEnabled", "UIGradientOption", "Enable UIGradients", 3, true)
-	AddSetting("HotkeysEnabled", "HotkeysOption", "Enable Hotkeys", 4)
+	local UICornerSetting = AddSetting("UICornerEnabled", "UICornerOption", "Enable UICorners", 3, true)
+	AddHoverText(UICornerSetting, "Enables rounded corners in GUI")
+	local UIGradientSetting = AddSetting("UIGradientEnabled", "UIGradientOption", "Enable UIGradients", 3, true)
+	AddHoverText(UIGradientSetting, "Enables gradient in GUI")
+	local OpenCloseAnimsSetting = AddSetting("OpenCloseAnimsEnabled", "OpenCloseAnimsOption", "Enable Open/Close anims in GUI", 3, true)
+	AddHoverText(OpenCloseAnimsSetting, "Enables Open/Close animations for <b>Main Frame</b>")
+	local EnableHotkeysSetting = AddSetting("HotkeysEnabled", "EnableHotkeysOption", "Enable Hotkeys", 4)
+	AddHoverText(EnableHotkeysSetting, "Enables hotkeys. You can use this setting to reload hotkeys if they aren't working")
 
-	AddSetting("LoadGithubCustomAnimsEnabled", "LoadGithubCustomAnimOption", "Load AdditionalAnims from Github", 5, true)
-	AddSetting("LoadLocalCustomAnimsEnabled", "LoadLocalCustomAnimOption", "Load AdditionalAnims from local", 5, true)
-	AddSetting("LoadGithubSGAEnabled", "LoadGithubSGAOption", "Load SpecificGameAnims from Github", 5, true)
-	AddSetting("LoadLocalSGAEnabled", "LoadLocalSGAOption", "Load SpecificGameAnims from local", 5, true)
+	local LoadGithubCustomAnimSetting = AddSetting("LoadGithubCustomAnimsEnabled", "LoadGithubCustomAnimOption", "Load AdditionalAnims from Github", 5, true)
+	AddHoverText(LoadGithubCustomAnimSetting, "Enables loading additional animations from Github")
+	local LoadLocalCustomAnimSetting = AddSetting("LoadLocalCustomAnimsEnabled", "LoadLocalCustomAnimOption", "Load AdditionalAnims from local", 5, true)
+	AddHoverText(LoadLocalCustomAnimSetting, "Enables loading additional animations from your local files. More information in my <b>Github</b>")
+	local LoadGithubSGASetting = AddSetting("LoadGithubSGAEnabled", "LoadGithubSGAOption", "Load SpecificGameAnims from Github", 5, true)
+	AddHoverText(LoadGithubSGASetting, "Enables loading SGA (SpecificGameAnims) from Github")
+	local LoadLocalSGASetting = AddSetting("LoadLocalSGAEnabled", "LoadLocalSGAOption", "Load SpecificGameAnims from local", 5, true)
+	AddHoverText(LoadLocalSGASetting, "Enables loading SGA (SpecificGameAnims) from your local files. More information in my <b>Github</b>")
 
 	DragDelayOption.Parent = SettingsStuff
 	DragDelayOption.LayoutOrder = 3
@@ -4249,11 +4286,21 @@ function CreateGui()
 		MainFrame.Visible = not MainFrame.Visible
 		SideFrame.Visible = not SideFrame.Visible
 		if MainFrame.Visible == false then
-			MFUIScale.Scale = 0.8
-			game.TweenService:Create(SFUIScale, TweenInfo.new(.15, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {Scale = 1}):Play()
+			if Cfg.OpenCloseAnimsEnabled then
+				MFUIScale.Scale = 0.8
+				game.TweenService:Create(SFUIScale, TweenInfo.new(.15, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {Scale = 1}):Play()
+			else
+				MFUIScale.Scale = 1
+				SFUIScale.Scale = 1
+			end
 		else
-			game.TweenService:Create(MFUIScale, TweenInfo.new(.15, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {Scale = 1}):Play()
-			SFUIScale.Scale = 1.2
+			if Cfg.OpenCloseAnimsEnabled then
+				game.TweenService:Create(MFUIScale, TweenInfo.new(.15, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {Scale = 1}):Play()
+				SFUIScale.Scale = 1.2
+			else
+				SFUIScale.Scale = 1
+				MFUIScale.Scale = 1
+			end
 		end
 
 		SFHideTimeCount = 0
@@ -4281,22 +4328,20 @@ function CreateGui()
 			end
 		end
 	end
-	local SwitchOptionButton = SettingsStuff.SwitchOption
 	local function SwitchAnimsFunction()
 		Cfg.AnimSwitchModeEnabled = not Cfg.AnimSwitchModeEnabled
 		if Cfg.AnimSwitchModeEnabled then
-			SwitchOptionButton.CheckImage.Image = "rbxassetid://130396712201457"
+			AnimSwitchSetting.CheckImage.Image = "rbxassetid://130396712201457"
 		else
-			SwitchOptionButton.CheckImage.Image = ""
+			AnimSwitchSetting.CheckImage.Image = ""
 		end
 	end
-	local AnimFadeOptionButton = SettingsStuff.AnimFadeOption
 	local function AnimSmoothFadeFunction()
 		Cfg.AnimSmoothFadeEnabled = not Cfg.AnimSmoothFadeEnabled
 		if Cfg.AnimSmoothFadeEnabled then
-			AnimFadeOptionButton.CheckImage.Image = "rbxassetid://130396712201457"
+			AnimFadeSetting.CheckImage.Image = "rbxassetid://130396712201457"
 		else
-			AnimFadeOptionButton.CheckImage.Image = ""
+			AnimFadeSetting.CheckImage.Image = ""
 		end
 	end
 	local function StopAnimsFunction()
@@ -4342,9 +4387,11 @@ function CreateGui()
 		StopAnimsEvent:Fire("Reset/Destroy")
 		SettingsFrame.Visible = false
 		EmoteWheel.Visible = false
-		game.TweenService:Create(MFUIScale, TweenInfo.new(.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.In), {Scale = 0}):Play()
-		game.TweenService:Create(SFUIScale, TweenInfo.new(.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.In), {Scale = 0}):Play()
-		wait(.3)
+		if Cfg.OpenCloseAnimsEnabled then
+			game.TweenService:Create(MFUIScale, TweenInfo.new(.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.In), {Scale = 0}):Play()
+			game.TweenService:Create(SFUIScale, TweenInfo.new(.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.In), {Scale = 0}):Play()
+			wait(.3)
+		end
 		Emoter:Destroy()
 	end
 	DestroyGUI.MouseButton1Click:connect(DestroyGuiFunction)
@@ -4410,9 +4457,15 @@ function CreateGui()
 	end)
 
 	SpeedValue:GetPropertyChangedSignal("Text"):Connect(function()
-		SpeedNum = SpeedValue.Text 
+		AddSpeedNum = tonumber(SpeedValue.Text) 
 		if SpeedValue.Text == "" then
-			SpeedNum = 0
+			AddSpeedNum = 0
+		end
+		if AddSpeedNum == nil then
+			AddSpeedNum = 0
+			SpeedValue.TextColor3 = Color3.new(1, 0, 0)
+		else
+			SpeedValue.TextColor3 = Color3.new(0, 0, 0)
 		end
 	end)
 
@@ -4660,11 +4713,11 @@ function CreateGui()
 
 
 	--Choose Section Buttons
-	DefaultSection.MouseButton1Click:Connect(function()
-		CurrentSection = "Default"
+	GeneralSection.MouseButton1Click:Connect(function()
+		CurrentSection = "General"
 		ScrollingFrameSpecific.Visible = false
 		ScrollingFrameBundles.Visible = false
-		DefaultSection.UIStroke.Color = Color3.fromRGB(255, 255, 255)
+		GeneralSection.UIStroke.Color = Color3.fromRGB(255, 255, 255)
 		SpecGameSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
 		BundlesSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
 		if RigType == "R6" then
@@ -4678,7 +4731,7 @@ function CreateGui()
 	SpecGameSection.MouseButton1Click:Connect(function()
 		CurrentSection = "Specific"
 		SpecGameSection.UIStroke.Color = Color3.fromRGB(255, 255, 255)
-		DefaultSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
+		GeneralSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
 		BundlesSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
 		ScrollingFrameSpecific.Visible = true
 		ScrollingFrameBundles.Visible = false
@@ -4688,7 +4741,7 @@ function CreateGui()
 	BundlesSection.MouseButton1Click:Connect(function()
 		CurrentSection = "Bundles"
 		SpecGameSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
-		DefaultSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
+		GeneralSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
 		BundlesSection.UIStroke.Color = Color3.fromRGB(255, 255, 255)
 		ScrollingFrameSpecific.Visible = false
 		ScrollingFrameBundles.Visible = true
@@ -4823,36 +4876,21 @@ function CreateGui()
 	end)
 
 	DelayNumBox:GetPropertyChangedSignal("Text"):Connect(function()
-		Cfg.DragDelay = tonumber(DelayNumBox.Text)
+		Cfg.DragDelay = tonumber(DelayNumBox.Text) or 0
 		if DelayNumBox.Text == "" then
 			Cfg.DragDelay = 0
 		end
 	end)
-	local PreviewOptionButton = SettingsStuff.PreviewOption
-	PreviewOptionButton.MouseButton1Click:Connect(function()
-		SettingSwitch("AnimPreviewEnabled", PreviewOptionButton)
+	
+	PreviewSetting.MouseButton1Click:Connect(function()
+		SettingSwitch("AnimPreviewEnabled", PreviewSetting)
 		if not Cfg.AnimPreviewEnabled then
 			ViewportFrame.Visible = false
 		end
 	end)
 
-	local DebugInfoButton = SettingsStuff.DebugInfoOption
-	AddHoverText(DebugInfoButton, "Show debug information in Developer console (Animation data and other things)")
-
-	local AnalyticsButton = SettingsStuff.AnalyticsOption
-	AddHoverText(AnalyticsButton, "<b>DISCLAIMER</b>: these analytics are made only to see NUMBER of people using my script. I don't save or even share any personal data, UserId, Username and any other data. <b>IF</b> you let AnalyticsEnabled setting enabled you will get rid of one bug where specific settings couldn't load on first script execution")
-
-	local LoadAnimationsOnRestartButton = SettingsStuff.LoadAnimationsOnRestartOption
-	AddHoverText(LoadAnimationsOnRestartButton, "Automatically plays any Movement animations (like Idle, Running, Jumping, etc.) you played before restarting GUI or your character reappearing")
-
-	local LoadAllAnimationsOnRestartButton = SettingsStuff.LoadAllAnimationsOnRestartOption
-	AddHoverText(LoadAllAnimationsOnRestartButton, "Automatically plays ALL animations you played before restarting GUI or your character reappearing")
-
-	local TopMostButton = SettingsStuff.TopMostOption
-	AddHoverText(TopMostButton, "When enabled, GUI will stay on top of <b>ALL</b> other windows and GUIs")
-
-	TopMostButton.MouseButton1Click:Connect(function()
-		SettingSwitch("TopMost", TopMostButton)
+	TopMostSetting.MouseButton1Click:Connect(function()
+		SettingSwitch("TopMost", TopMostSetting)
 		if Cfg.TopMost then
 			Emoter.DisplayOrder = 100
 		else
@@ -4860,14 +4898,9 @@ function CreateGui()
 		end
 	end)
 
-	local LaunchBetaBuildButton = SettingsStuff.LaunchBetaBuildOption
-	AddHoverText(LaunchBetaBuildButton, "Launch Beta Version of Emoter GUI instead of stable version. <b>WARNING!</b> It is highly reccomended to backup any settings and other data from your <b>workspace/EmoterData</b> folder located on your device before using beta version!\nP.S.: Beta version won't launch if stable one is higher")
-	LaunchBetaBuildButton.MouseButton1Click:Connect(function()
+	LaunchBetaBuildSetting.MouseButton1Click:Connect(function()
 		Notify({Title = "Changed BETA setting", Text = "Please, Destroy Emoter and Launch it again from your executor to change version"})
 	end)
-
-	local SpecCategoryOnLaunchButton = SettingsStuff.SpecCategoryOnLaunchOption
-	AddHoverText(SpecCategoryOnLaunchButton, "Every time you launch script, it will open Specific Game Animations category (if available)")
 
 	if Cfg.ToolIdleAnimHighPriorEnabled or Cfg.ToolActionAnimHighPriorEnabled then
 		Cfg.ToolAnimHighPriorEnabled = true
@@ -4875,10 +4908,8 @@ function CreateGui()
 		Cfg.ToolAnimHighPriorEnabled = false
 	end
 
-	local ToolIdleAnimPriorityButton = SettingsStuff.ToolIdlePriorityOption
-	AddHoverText(ToolIdleAnimPriorityButton, "Makes tool <b>Idle</b> animations play even when your animations are playing (like white list). Doesn't work for ALL games and need to be configured. More information in my <b>Github</b>")
-	ToolIdleAnimPriorityButton.MouseButton1Click:Connect(function()
-		SettingSwitch("ToolIdleAnimHighPriorEnabled", ToolIdleAnimPriorityButton)
+	ToolIdleAnimPrioritySetting.MouseButton1Click:Connect(function()
+		SettingSwitch("ToolIdleAnimHighPriorEnabled", ToolIdleAnimPrioritySetting)
 		if Cfg.ToolIdleAnimHighPriorEnabled or Cfg.ToolActionAnimHighPriorEnabled then
 			Cfg.ToolAnimHighPriorEnabled = true
 		else
@@ -4887,10 +4918,8 @@ function CreateGui()
 		ToolAnimPriorityCheck()
 	end)
 
-	local ToolActionAnimPriorityButton = SettingsStuff.ToolActionPriorityOption
-	AddHoverText(ToolActionAnimPriorityButton, "Makes tool <b>Action</b> or other <b>Action</b> animations play even when your animations are playing (like white list). Doesn't work for ALL games and need to be configured. More information in my <b>Github</b>")
-	ToolActionAnimPriorityButton.MouseButton1Click:Connect(function()
-		SettingSwitch("ToolActionAnimHighPriorEnabled", ToolActionAnimPriorityButton)
+	ToolActionAnimPrioritySetting.MouseButton1Click:Connect(function()
+		SettingSwitch("ToolActionAnimHighPriorEnabled", ToolActionAnimPrioritySetting)
 		if Cfg.ToolActionAnimHighPriorEnabled or Cfg.ToolIdleAnimHighPriorEnabled then
 			Cfg.ToolAnimHighPriorEnabled = true
 		else
@@ -4899,62 +4928,30 @@ function CreateGui()
 		ToolAnimPriorityCheck()
 	end)
 
-	AddHoverText(SwitchOptionButton, "<b>Switching</b> animations instead of <b>layering</b>", "SwitchAnimHotkey")
-
-	local SwitchRunIdleExceptionOptionButton = SettingsStuff.SwitchRunIdleExceptionOption
-	AddHoverText(SwitchRunIdleExceptionOptionButton, "Make an exception of Switch mode for Movement animations")
-
-	local BundleSwitchOptionButton = SettingsStuff.BundleSwitchOption
-	AddHoverText(BundleSwitchOptionButton, "<b>Switching</b> between Bundle animations of the same type (and name if it's Running type) instead of <b>layering</b>. If you press EquippAll button of other bundle while using another, it will stop ALL animations of other bundle")
-
-	AddHoverText(AnimFadeOptionButton, "Enables <b>FadeTime</b> (or better called <b>Transition</b>) of animation. If disabled, animations will play instantly", "AnimFadeHotkey")
-	AnimFadeOptionButton.MouseButton1Click:Connect(function()
+	AnimFadeSetting.MouseButton1Click:Connect(function()
 		if Cfg.HigherPriorityEnabled then return end
-		SettingSwitch("AnimSmoothFadeEnabled", AnimFadeOptionButton)
+		SettingSwitch("AnimSmoothFadeEnabled", AnimFadeSetting)
 	end)
 	if Cfg.HigherPriorityEnabled then
-		AnimFadeOptionButton.TextLabel.TextTransparency = 0.5
-		if Cfg.Theme ~= "Black" then AnimFadeOptionButton.CheckImage.BorderColor3 = Color3.fromRGB(140, 140, 140) end
-		AnimFadeOptionButton.CheckImage.Image = ""
+		AnimFadeSetting.TextLabel.TextTransparency = 0.5
+		if Cfg.Theme ~= "Black" then AnimFadeSetting.CheckImage.BorderColor3 = Color3.fromRGB(140, 140, 140) end
+		AnimFadeSetting.CheckImage.Image = ""
 	end
 
-	local HigherPriorityOptionButton = SettingsStuff.HigherPriorityOption
-	AddHoverText(HigherPriorityOptionButton, "Makes animations priority <b>higher</b>. This is made for games, where developers are making some or all of their animations with <b>Action4</b> priority (the highest one). Highly <b>not recommended</b> to use if not needed, as it uses high AnimWeight to overwrite animations, Which makes animations play not very good and breaks it's transition, especially if you play more than 1 animation. <b>When enabled</b>, FadeTime setting is disabled by default")
-	HigherPriorityOptionButton.MouseButton1Click:Connect(function()
-		SettingSwitch("HigherPriorityEnabled", HigherPriorityOptionButton)
+	HigherPrioritySetting.MouseButton1Click:Connect(function()
+		SettingSwitch("HigherPriorityEnabled", HigherPrioritySetting)
 		if Cfg.HigherPriorityEnabled then
-			AnimFadeOptionButton.TextLabel.TextTransparency = 0.5
-			if Cfg.Theme ~= "Black" then AnimFadeOptionButton.CheckImage.BorderColor3 = Color3.fromRGB(140, 140, 140) end
-			AnimFadeOptionButton.CheckImage.Image = ""
+			AnimFadeSetting.TextLabel.TextTransparency = 0.5
+			if Cfg.Theme ~= "Black" then AnimFadeSetting.CheckImage.BorderColor3 = Color3.fromRGB(140, 140, 140) end
+			AnimFadeSetting.CheckImage.Image = ""
 		else
-			AnimFadeOptionButton.TextLabel.TextTransparency = 0
-			AnimFadeOptionButton.CheckImage.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			AnimFadeSetting.TextLabel.TextTransparency = 0
+			AnimFadeSetting.CheckImage.BorderColor3 = Color3.fromRGB(0, 0, 0)
 			if Cfg.AnimSmoothFadeEnabled then
-				AnimFadeOptionButton.CheckImage.Image = CheckmarkIcon
+				AnimFadeSetting.CheckImage.Image = CheckmarkIcon
 			end
 		end
 	end)
-
-	local IdleTypeOptionButton = SettingsStuff.IdleTypeOption
-	AddHoverText(IdleTypeOptionButton, "Enables 'Idle' function of most of <b>idle-like</b> animations. With this function animation is playing only when your character isn't moving")
-
-	local RunningTypeOptionButton = SettingsStuff.RunningTypeOption
-	AddHoverText(RunningTypeOptionButton, "Enables 'Running' function of most of <b>running-like</b> animations. With this function animation speed is changing depending on the character's speed, and the animations themselves stop when your character stops")
-
-	local RunningTypeStopStandingOptionButton = SettingsStuff.RunningTypeStopStandingOption
-	AddHoverText(RunningTypeStopStandingOptionButton, "Stop 'Running' animation when your character is <b>not moving (standing)</b> and play it again when your character is running")
-
-	local RunningTypeCharSpeedOptionButton = SettingsStuff.RunningTypeCharSpeedOption
-	AddHoverText(RunningTypeCharSpeedOptionButton, "Change 'Running' animation speed depending on your character's speed")
-
-	local RunningTypeMinSpeedOption = SettingsStuff.RunningTypeMinSpeedOption
-	AddHoverText(RunningTypeMinSpeedOption, "Some animations uses Value for 'Running' type, like some <b>sprinting</b> animations. This Value is minimum WalkSpeed of your character needed for animation to play it. If your character's WalkSpeed is less than this minimum, animation won't play")
-
-	local RunningTypeStopJumpingOptionButton = SettingsStuff.RunningTypeStopJumpingOption
-	AddHoverText(RunningTypeStopJumpingOptionButton, "Stop 'Running' animation when your character is <b>jumping</b>")
-
-	local RunningTypeStopClimbingOptionButton = SettingsStuff.RunningTypeStopClimbingOption
-	AddHoverText(RunningTypeStopClimbingOptionButton, "Stop 'Running' animation when your character is <b>climbing</b>")
 
 	HotkeysEditOption.MouseButton1Click:Connect(function()
 		HotkeysFrame.Visible = not HotkeysFrame.Visible
@@ -4977,16 +4974,8 @@ function CreateGui()
 		Notify({Title = "Changed theme", Text = "Changed theme to <b>Black</b>, please restart GUI to apply", Time = 3})
 	end)
 
-	local UICornerOptionButton = SettingsStuff.UICornerOption
-	AddHoverText(UICornerOptionButton, "Enables rounded corners in GUI")
-
-	local UIGradientOptionButton = SettingsStuff.UIGradientOption
-	AddHoverText(UIGradientOptionButton, "Enables gradient in GUI")
-
-	local HotkeysOptionButton = SettingsStuff.HotkeysOption
-	AddHoverText(HotkeysEditOption, "Enables hotkeys. you can use this setting to reload hotkeys if they aren't working")
-	HotkeysOptionButton.MouseButton1Click:Connect(function()
-		SettingSwitch("HotkeysEnabled", HotkeysOptionButton)
+	EnableHotkeysSetting.MouseButton1Click:Connect(function()
+		SettingSwitch("HotkeysEnabled", EnableHotkeysSetting)
 		if Cfg.HotkeysEnabled then
 			BindHotkeys()
 		else
@@ -4994,22 +4983,10 @@ function CreateGui()
 		end
 	end)
 
-	local LoadGithubSGAOptionButton = SettingsStuff.LoadGithubSGAOption
-	AddHoverText(LoadGithubSGAOptionButton, "Enables loading SGA (SpecificGameAnims) from Github")
-
-	local LoadGithubCustomAnimOptionButton = SettingsStuff.LoadGithubCustomAnimOption
-	AddHoverText(LoadGithubCustomAnimOptionButton, "Enables loading additional animations from Github")
-
-	local LoadLocalSGAOptionButton = SettingsStuff.LoadLocalSGAOption
-	AddHoverText(LoadLocalSGAOptionButton, "Enables loading SGA (SpecificGameAnims) from your local files. More information in my <b>Github</b>")
-
-	local LoadLocalCustomAnimOptionButton = SettingsStuff.LoadLocalCustomAnimOption
-	AddHoverText(LoadLocalCustomAnimOptionButton, "Enables loading additional animations from your local files. More information in my <b>Github</b>")
-
 	local WarningDelay = false
 	SaveSettingsButton.MouseButton1Click:Connect(function()
 		if ConfigFile == "EmoterData/EmoterConfig.json" then
-			SaveData("Default")
+			SaveData("General")
 		else
 			if not WarningDelay then
 				task.spawn(function()
@@ -5025,10 +5002,9 @@ function CreateGui()
 					WarningDelay = false
 				end)
 			else
-				SaveData("Default")
+				SaveData("General")
 			end
 		end
-		--SaveData("Default")
 	end)
 	SaveSettingsButton.MouseButton2Click:Connect(function()
 		SaveData("Specific")
@@ -5200,7 +5176,7 @@ function CreateGui()
 		CreateAnim(Instance.new("TextButton"), "IWantMoneyDance", "I Want Money", "R15", 1, "115781688996859", .1, 1, "PriorLow", true)
 		CreateAnim(Instance.new("TextButton"), "FortniteDance", "Fortnite Dance", "R15", 1, "88455578674030", .1, 1, "PriorLow", true)
 		CreateAnim(Instance.new("TextButton"), "GangnamStyle", "Gangnam Style", "R15", 1, "129764254213842", .1, 0.9, "PriorLow", true)
-		CreateAnim(Instance.new("TextButton"), "RussianKick", "Russian Kick", "R15", 1, "70653974473742", .1, 1, "PriorLow", true, "70653974473742", .1, 1, "PriorLow", true)
+		CreateAnim(Instance.new("TextButton"), "RussianKick", "Russian Kick", "R15", 1, "70653974473742", .1, 1, "PriorLow", true)
 		CreateAnim(Instance.new("TextButton"), "MannrobicsDance", "Mannrobics Dance", "R15", 1, "73932117454031", .1, 1, "PriorLow", true)
 		CreateAnim(Instance.new("TextButton"), "PennywiseDance", "Pennywise Dance", "R15", 1, "138755180984581", .1, 1, "PriorLow", true)
 		CreateAnim(Instance.new("TextButton"), "BreakDance", "Break Dance", "R15", 1, "10214311282", .1, 1, "PriorLow", true)
@@ -5545,7 +5521,7 @@ function CreateGui()
 			ExtractData(data, "CustomAnims File", CAOutput)
 
 			print("[CustomAnims File]: Loaded Data!")
-			if CAOutput.Value ~= "<b>CustomAnims:</b> " then
+			if CAOutput.Value ~= "<b>CustomAnims:</b>\n" then
 				AddedDataInfo.Value = AddedDataInfo.Value..CAOutput.Value.."\n"
 			end
 		end
@@ -5675,7 +5651,7 @@ function CreateGui()
 	CreateDivideFrame("Attack", 5, "Spec")
 
 	if not ScrollingFrameSpecific:FindFirstChildOfClass("TextButton") then --Making A tip for when there's no SGA in Specific section and other function
-		if CurrentSection == "Specific" then CurrentSection = "Default" end
+		if CurrentSection == "Specific" then CurrentSection = "General" end
 		if Cfg.LoadLocalSGAEnabled or Cfg.LoadGithubSGAEnabled then
 			local Tip = SpecGameSection:Clone()
 			Tip.Name = "Tip"
@@ -5700,7 +5676,7 @@ function CreateGui()
 		if Cfg.SpecCategoryOnLaunch and FirstLaunch then
 			CurrentSection = "Specific"
 			SpecGameSection.UIStroke.Color = Color3.fromRGB(255, 255, 255)
-			DefaultSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
+			GeneralSection.UIStroke.Color = Color3.fromRGB(0, 0, 0)
 			ScrollingFrameSpecific.Visible = true
 			ScrollingFrameR6.Visible = false
 			ScrollingFrameR15.Visible = false
@@ -5739,9 +5715,9 @@ function CreateGui()
 		elseif prefix == "R6" then
 			AnimButton = ScrollingFrameR6:FindFirstChild(suffix) or ScrollingFrameR6:FindFirstChild("Dance1")
 		elseif prefix == "Spec" then
-			AnimButton = ScrollingFrameSpecific:FindFirstChild(suffix) or DefaultScrollingFrame:FindFirstChild("Dance1")
+			AnimButton = ScrollingFrameSpecific:FindFirstChild(suffix) or GeneralScrollFrameValue:FindFirstChild("Dance1")
 		elseif prefix == "Bundle" then
-			AnimButton = ScrollingFrameBundles:FindFirstChild(suffix) or DefaultScrollingFrame:FindFirstChild("Dance1")
+			AnimButton = ScrollingFrameBundles:FindFirstChild(suffix) or GeneralScrollFrameValue:FindFirstChild("Dance1")
 		end
 
 		if prefix == "Bundle" then
@@ -5810,10 +5786,10 @@ function CreateGui()
 
 
 	-- UI Decorations
-	local UiCornerParts = {"BundlesSection", "SpecGameSection", "DefaultSection", "Emote1", "Emote2", "Emote3", "Emote4", "Emote5", "Emote6", "Emote7", "Emote8", "ResetButton", "CustomAnimFrame", "PlayAnimButton", "CustomAnimButton", "HotkeysEditOption", "SaveSettingsButton", "LaunchIdDetectorButton", "GithubLinkButton", "HotkeysFrame", "SettingsFrame", "GuiTopFrame", "CloseGUI", "DestroyGUI", "GuiBottomFrame", "SpeedValue", "SideFrame", "ViewportFrame", "OptionsFrame", "PauseAnimsButton", "StopDefAnimsButton", "PauseAnimateButton", "SitButton", "EmoteWheelButton", "ReversePlayButton", "SearchFrame", "SearchButton"}
+	local UiCornerParts = {"BundlesSection", "SpecGameSection", "GeneralSection", "Emote1", "Emote2", "Emote3", "Emote4", "Emote5", "Emote6", "Emote7", "Emote8", "ResetButton", "CustomAnimFrame", "PlayAnimButton", "CustomAnimButton", "HotkeysEditOption", "SaveSettingsButton", "LaunchIdDetectorButton", "GithubLinkButton", "HotkeysFrame", "SettingsFrame", "GuiTopFrame", "CloseGUI", "DestroyGUI", "GuiBottomFrame", "SpeedValue", "SideFrame", "ViewportFrame", "OptionsFrame", "PauseAnimsButton", "StopDefAnimsButton", "PauseAnimateButton", "SitButton", "EmoteWheelButton", "ReversePlayButton", "SearchFrame", "SearchButton"}
 	local UiStrokeParts = {"BundlesSection", "ScrollingFrameBundles", "Emote1", "Emote2", "Emote3", "Emote4", "Emote5", "Emote6", "Emote7", "Emote8", "CustomAnimFrame", "HotkeysFrame", "SettingsFrame", "GuiTopFrame", "GuiBottomFrame", "SideFrame", "ScrollingFrame", "ScrollingFrameR15", "ScrollingFrameSpecific", "OptionsFrame", "SearchFrame"}
 	local UiStroke1Parts = {"ResetButton", "PlayAnimButton", "IdBox", "HotkeysEditOption", "SaveSettingsButton", "LaunchIdDetectorButton", "GithubLinkButton", "SpeedValue", "SearchBox", "PauseAnimsButton", "StopDefAnimsButton", "PauseAnimateButton", "SitButton", "EmoteWheelButton", "ReversePlayButton"}
-	local UiGradientParts = {"BundlesSection", "SpecGameSection", "DefaultSection", "Emote1", "Emote2", "Emote3", "Emote4", "Emote5", "Emote6", "Emote7", "Emote8", "CustomAnimBackButton", "BackButton", "CustomAnimFrame", "PlayAnimButton", "CustomAnimButton", "SettingsButton", "GuiTopFrame", "GuiBottomFrame", "SideFrame", "SettingsButton", "DestroyGUI", "CloseGUI", "OptionsButton", "PauseAnimsButton", "StopDefAnimsButton", "PauseAnimateButton", "SitButton", "EmoteWheelButton", "ReversePlayButton", "SearchFrame", "SearchButton", "BackButton"}
+	local UiGradientParts = {"BundlesSection", "SpecGameSection", "GeneralSection", "Emote1", "Emote2", "Emote3", "Emote4", "Emote5", "Emote6", "Emote7", "Emote8", "CustomAnimBackButton", "BackButton", "CustomAnimFrame", "PlayAnimButton", "CustomAnimButton", "SettingsButton", "GuiTopFrame", "GuiBottomFrame", "SideFrame", "SettingsButton", "DestroyGUI", "CloseGUI", "OptionsButton", "PauseAnimsButton", "StopDefAnimsButton", "PauseAnimateButton", "SitButton", "EmoteWheelButton", "ReversePlayButton", "SearchFrame", "SearchButton", "BackButton"}
 
 	LoadingState = "Decorating Gui"
 	for _, UiPart in ipairs(Emoter:GetDescendants()) do
@@ -5888,7 +5864,7 @@ function CreateGui()
 	AddUiPadding("SearchFrame",2)
 	AddUiPadding("IdBox",2,2)
 	AddUiPadding("CustomAnimFrame",2)
-	AddUiPadding("DefaultSection",7)
+	AddUiPadding("GeneralSection",7)
 	AddUiPadding("SpecGameSection",7)
 	AddUiPadding("BundlesSection",7)
 	AddUiPadding("Emote1",3,3,3,3)
@@ -5926,8 +5902,8 @@ function CreateGui()
 	if SettingsOpened then
 		SettingsFrame.Visible = true
 	end
-	if CurrentSection == "Default" then
-		DefaultSection.UIStroke.Color = Color3.fromRGB(255, 255, 255)
+	if CurrentSection == "General" then
+		GeneralSection.UIStroke.Color = Color3.fromRGB(255, 255, 255)
 		if RigType == "R15" then
 			ScrollingFrameR15.Visible = true
 		else
@@ -5972,7 +5948,7 @@ function CreateGui()
 			end
 		end
 	end
-	if FirstLaunch then
+	if FirstLaunch and Cfg.OpenCloseAnimsEnabled then
 		MFUIScale.Scale = 0
 		game.TweenService:Create(MFUIScale, TweenInfo.new(.3, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {Scale = 1}):Play()
 	end

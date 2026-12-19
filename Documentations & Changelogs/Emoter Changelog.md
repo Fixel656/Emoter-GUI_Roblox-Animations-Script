@@ -1,3 +1,7 @@
+### V6 BETA 6 Hotfix (V5.9961):
+- Added Setting to disable Open/Close animations of Main Frame
+- Added indicator when you type wrong symbols in Add Speed box
+- Fixed some errors and made some little optimisations
 
 ### V6 BETA 6 (V5.996):
 - Replaced simple GUI size settings with new resizing function. Just drag bottom or right edges of Main frame to resize 

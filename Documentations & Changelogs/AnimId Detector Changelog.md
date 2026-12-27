@@ -1,3 +1,6 @@
+### V4.01:
+- Fixed bug when bundle can't be saved if this category doesn't exists in file yet
+
 ## V4:
 - Added Bundle creating for SaveToEmoter. Along with it SaveToEmoter Menu now can be moved separately from MainFrame
 - Now when you press Save button on detection result, it will be still interactible but change color

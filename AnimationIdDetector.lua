@@ -1,11 +1,10 @@
---[[V4
-AnimationIdDetector by Fixel
+--[[AnimationIdDetector by Fixel
 DO NOT COPY AND CLAIM AS YOUR OWN, if you are using some of the script for your own, 
 credit is highly appreciated!]]
 
 HttpService = game:GetService("HttpService")
 GUIActive = true
-ScriptVersion = 4
+ScriptVersion = 4.01
 
 Player = game.Players.LocalPlayer
 Character = Player.Character or Player.CharacterAdded:Wait()
@@ -2072,7 +2071,7 @@ LayoutBox.Font = Enum.Font.SourceSansBold
 LayoutBox.ClearTextOnFocus = false
 LayoutBox.TextScaled = true
 LayoutBox.Parent = NumbersFrame
-AddHoverText(LayoutBox, "Category number (1-Dances, 2-Actions, 3-Walk&Run, 4-Poses&Idles, 5-Weird, 6-Attack)")
+AddHoverText(LayoutBox, "Category number (1-Dances, 2-Actions, 3-Walk&Run, 4-Poses&Idles, 5-Other, 6-Attack)")
 
 FadeTimeBox.Name = "FadeTimeBox"
 FadeTimeBox.Size = UDim2.new(0, 57, 1, 0)
@@ -3637,17 +3636,19 @@ local function AddNewBundle(BundleTable, BundleName, BundleText)
 	--Find duplicates by name and auto-add numbers
 	local nameExists = true
 	local counter = 0
-	while nameExists do
-		nameExists = false
-		-- If not first iteration, collect a new name
-		if counter > 0 then
-			FinalName = BundleName .. tostring(counter)
-		end
-		for _, Bundle in ipairs(data["CustomBundles"]) do
-			if Bundle[1][1] == FinalName then
-				nameExists = true
-				counter = counter + 1
-				break
+	if data["CustomBundles"] then
+		while nameExists do
+			nameExists = false
+			-- If not first iteration, collect a new name
+			if counter > 0 then
+				FinalName = BundleName .. tostring(counter)
+			end
+			for _, Bundle in ipairs(data["CustomBundles"]) do
+				if Bundle[1][1] == FinalName then
+					nameExists = true
+					counter = counter + 1
+					break
+				end
 			end
 		end
 	end
@@ -3658,7 +3659,10 @@ local function AddNewBundle(BundleTable, BundleName, BundleText)
 	local BundleInfo = {FinalName, BundleText, "Spec"}
 	table.insert(BundleTable, 1, BundleInfo)
 	print(BundleTable)
-
+	
+	if not data["CustomBundles"] then
+		data["CustomBundles"] = {}
+	end
 	table.insert(data["CustomBundles"], BundleTable)
 
 	local FormatedText = FormatJSON(data)

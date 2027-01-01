@@ -1,3 +1,14 @@
+### V6 BETA 6.5 (V5.9965):
+- Now EnableBetaTest setting is saving and loading ONLY from General settings file
+- Now save files are easier to read
+- Fixed an error where choise buttons are higher than notification's text
+- Now Settings frame will be always right from Main frame Despite the width of Main frame
+- FINALLY fixed  a problem with local files loading incorrectly (or not loading at all) on first launch. But now this is no longer fixes automatically: you will receive a notification that can be used to load files again
+- Now AltIdle animations will always have speed 1
+- Added new switchable logic for StopAnims hotkey: it won't stop Movement animations if any of animations with other types is playing. So, for example, to stop all playing Movement and Non-Movement animations, you can just double-press a hotkey to stop them
+- Now ToolAction animations stops instantly
+- Other fixes and corrections
+
 ### V6 BETA 6 Hotfix (V5.9961):
 - Added Setting to disable Open/Close animations of Main Frame
 - Added indicator when you type wrong symbols in Add Speed box
